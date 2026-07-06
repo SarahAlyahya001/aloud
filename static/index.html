@@ -1,0 +1,3308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Aloud</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:         #080808;
+  --surf:       #101418;
+  --surf-2:     #181d22;
+  --surf-3:     #22282e;
+  --border:     #2a3038;
+  --text:       #dce6ed;
+  --text-2:     #8a9baa;
+  --text-3:     #4a5560;
+  --accent:     #7898C4;
+  --accent-bg:  rgba(120,152,196,.13);
+  --accent-dim: rgba(120,152,196,.06);
+  --green:      #70aa8a;
+  --green-bg:   rgba(112,170,138,.12);
+  --t-rating:   #C4A878; --t-rating-bd:  rgba(196,168,120,.45);
+  --t-fandom:   #7898C4; --t-fandom-bd:  rgba(120,152,196,.45);
+  --t-ship:     #C480A4; --t-ship-bd:    rgba(196,128,164,.45);
+  --t-char:     #80C4A0; --t-char-bd:    rgba(128,196,160,.45);
+  --t-tag:      #A8B4C8; --t-tag-bd:     rgba(168,180,200,.42);
+  --player-bg:  rgba(8,10,12,.97);
+  --sheet-bg:   #101418;
+  --sans:  'Inter', -apple-system, system-ui, sans-serif;
+  --serif: 'Lora', Georgia, serif;
+  --r: 14px; --r-sm: 8px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;-webkit-text-size-adjust:100%;background:var(--bg)}
+body{font-family:var(--sans);color:var(--text);background:var(--bg);min-height:100dvh;overscroll-behavior:none}
+.screen{display:none}
+.screen.active{display:flex;flex-direction:column;min-height:100dvh}
+
+/* ─── LIBRARY HERO HEADER ─── */
+.lib-hero{
+  position:relative;
+  width:100%;
+  height:clamp(240px, 38vh, 340px);
+  overflow:hidden;
+  flex-shrink:0;
+  /* default backdrop when no custom image is set */
+  background:
+    radial-gradient(120% 90% at 15% 0%, color-mix(in srgb, var(--accent) 26%, transparent) 0%, transparent 55%),
+    radial-gradient(100% 80% at 90% 20%, color-mix(in srgb, var(--accent) 12%, transparent) 0%, transparent 60%),
+    var(--surf);
+}
+.lib-hero-gif{
+  width:100%;height:100%;
+  object-fit:cover;object-position:center 35%;
+  display:block;
+}
+.lib-hero-gif[hidden]{display:none}
+.lib-hero-overlay{
+  position:absolute;inset:0;
+  background:
+    linear-gradient(to bottom, rgba(8,8,8,.45) 0%, rgba(8,8,8,0) 14%),
+    linear-gradient(to bottom, rgba(8,8,8,0) 0%, rgba(8,8,8,0) 40%, rgba(8,8,8,1) 100%);
+}
+.lib-hero-content{
+  position:absolute;bottom:0;left:0;right:0;
+  padding:0 16px 8px;
+  display:flex;align-items:flex-end;justify-content:space-between;
+}
+.lib-hero-logo{
+  display:flex;flex-direction:column;align-items:flex-start;gap:4px;
+}
+.lib-hero-title{
+  font-family:var(--serif);font-size:1.55rem;font-weight:500;
+  color:var(--text);letter-spacing:.01em;line-height:1;
+  text-shadow:0 2px 12px rgba(0,0,0,.85);
+  display:inline-flex;align-items:center;gap:.32em;
+}
+.lib-hero-title em{color:var(--accent);font-style:normal}
+.lib-hero-bracket{
+  color:var(--accent);
+  font-size:1.4rem;font-weight:300;
+  opacity:.88;
+  transform:translateY(-.06em);
+}
+.lib-hero-sub{
+  font-family:var(--sans);
+  font-size:.6rem;font-weight:600;
+  color:var(--text-2);
+  text-transform:uppercase;letter-spacing:.24em;
+  padding-left:1.45rem;
+  text-shadow:0 1px 8px rgba(0,0,0,.9);
+}
+.lib-hero-actions{display:none}
+
+/* ─── STICKY APP HEADER (reader + fallback) ─── */
+.app-header{
+  position:sticky;top:0;z-index:40;height:52px;
+  background:rgba(8,8,8,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 14px;gap:8px;
+}
+.logo{font-family:var(--serif);font-size:1.2rem;font-weight:500;flex:1}
+.logo em{color:var(--accent);font-style:normal}
+.icon-btn{
+  width:44px;height:44px;display:flex;align-items:center;justify-content:center;
+  background:none;border:none;border-radius:var(--r-sm);color:var(--text-2);
+  cursor:pointer;transition:color .15s,background .15s;-webkit-tap-highlight-color:transparent;flex-shrink:0;
+}
+.icon-btn svg{width:21px;height:21px}
+.icon-btn:active{color:var(--text);background:var(--surf-2)}
+.icon-btn.lit{color:var(--accent)}
+
+/* ─── STICKY LIB TABS (below hero) ─── */
+.lib-tabs-wrap{
+  position:sticky;top:0;z-index:30;
+  background:var(--bg);
+  border-bottom:1px solid var(--border);
+}
+.lib-tabs-row{
+  display:flex;align-items:center;gap:4px;
+  padding-right:6px;
+}
+.lib-tabs-row > .lib-tabs{flex:1;min-width:0}
+.lib-tabs{
+  display:flex;gap:4px;padding:10px 14px 0;
+  overflow-x:auto;scrollbar-width:none;
+}
+.lib-tabs::-webkit-scrollbar{display:none}
+.lib-tab{
+  padding:7px 14px;border-radius:20px;border:none;background:none;
+  color:var(--text-3);font-family:var(--sans);font-size:.8rem;font-weight:500;
+  cursor:pointer;transition:color .15s,background .15s;
+  -webkit-tap-highlight-color:transparent;white-space:nowrap;flex-shrink:0;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+}
+.lib-tab.active{background:var(--accent-bg);color:var(--accent)}
+.lib-tab[data-col]{
+  background:var(--col-bg, transparent);
+  color:var(--col-tx, var(--text-3));
+}
+.lib-tab[data-col].active{
+  background:var(--col-bg-strong, var(--accent-bg));
+  color:var(--col-color, var(--accent));
+  border:1px solid rgba(var(--col-rgb), .55);
+  padding:6px 13px;
+}
+.lib-tab.add-btn{
+  color:var(--text-3);font-size:1.05rem;font-weight:400;
+  padding:4px 12px;line-height:1;
+}
+.lib-tab.add-btn:active{background:var(--surf-2);color:var(--text)}
+.lib-tabs-settings,.lib-tabs-search{
+  width:36px;height:36px;margin-top:8px;
+  border-radius:50%;flex-shrink:0;color:var(--text-2);
+}
+.lib-tabs-settings svg,.lib-tabs-search svg{width:18px;height:18px}
+.lib-tabs-settings:active,.lib-tabs-search:active{background:var(--surf-2);color:var(--text)}
+.lib-tabs-search.active{color:var(--accent)}
+
+/* ─── SEARCH BAR (collapsible) ─── */
+.lib-search-bar{
+  display:none;align-items:center;gap:6px;
+  padding:6px 16px 10px;background:var(--bg);flex-shrink:0;
+}
+.lib-search-bar.show{display:flex}
+.lib-search-input{
+  flex:1;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.06);
+  border-radius:22px;color:var(--text);padding:9px 16px;
+  font-size:.88rem;font-family:var(--sans);outline:none;
+  transition:border-color .2s,background .2s;-webkit-appearance:none;appearance:none;
+}
+.lib-search-input::placeholder{color:var(--text-3)}
+.lib-search-input:focus{border-color:rgba(120,152,196,.45);background:rgba(255,255,255,.065)}
+.lib-search-clear{
+  width:32px;height:32px;display:none;align-items:center;justify-content:center;
+  background:none;border:none;color:var(--text-3);cursor:pointer;border-radius:50%;
+  -webkit-tap-highlight-color:transparent;flex-shrink:0;
+}
+.lib-search-clear.show{display:flex}
+.lib-search-clear svg{width:15px;height:15px}
+
+/* ─── LIBRARY SCROLL ─── */
+.lib-scroll{flex:1;overflow-y:auto;padding:4px 18px 22px;display:flex;flex-direction:column;gap:0}
+
+/* ─── FIC CARD (borderless list entry with hairline divider) ─── */
+.fic-card{
+  position:relative;
+  background:transparent;border:none;border-radius:8px;
+  padding:16px 6px;margin:0 -6px;
+  display:flex;flex-direction:column;gap:12px;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:background .18s;
+  border-bottom:1px solid rgba(255,255,255,.1);
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+}
+.fic-card:last-child{border-bottom:none}
+.fic-card.planned{opacity:.6}
+.fic-card:active{background:rgba(255,255,255,.025)}
+.card-top{display:flex;align-items:flex-start;gap:8px}
+.card-text{flex:1;min-width:0}
+.card-title{font-family:var(--serif);font-size:1.08rem;font-weight:500;line-height:1.35;color:var(--text)}
+.card-author{font-size:.78rem;color:var(--text-2);margin-top:3px}
+.card-actions{display:flex;align-items:center;gap:2px;flex-shrink:0;margin-top:-4px}
+.card-icon-btn{
+  width:32px;height:32px;display:flex;align-items:center;justify-content:center;
+  background:none;border:none;border-radius:50%;color:var(--text-3);
+  cursor:pointer;text-decoration:none;
+  transition:color .15s,background .15s;-webkit-tap-highlight-color:transparent;
+}
+.card-icon-btn svg{width:15px;height:15px}
+.card-icon-btn:active{color:var(--accent);background:var(--accent-bg)}
+.card-del svg{width:15px;height:15px}
+.card-del:active{color:#e07070;background:rgba(224,112,112,.1)}
+.card-bar{height:3px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden}
+.card-bar-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .3s}
+.card-bar-fill.done{background:var(--green)}
+.card-meta{display:flex;align-items:center;gap:8px}
+.card-pct{font-size:.75rem;color:var(--accent);font-weight:500;font-variant-numeric:tabular-nums}
+.card-pct.done{color:var(--green)}
+.s-badge{font-size:.68rem;font-weight:600;letter-spacing:.04em;padding:2px 8px;border-radius:10px;white-space:nowrap}
+.s-badge.reading{background:var(--accent-bg);color:var(--accent)}
+.s-badge.planned{background:var(--surf-3);color:var(--text-3)}
+.s-badge.finished{background:var(--green-bg);color:var(--green)}
+.card-time{font-size:.72rem;color:var(--text-3)}
+.card-chevron{width:14px;height:14px;color:var(--text-3);flex-shrink:0;margin-left:auto;opacity:.5}
+
+/* ─── EMPTY STATE ─── */
+.empty-state{
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  padding:40px 20px 12px;color:var(--text-3);font-size:.88rem;text-align:center;
+}
+.empty-state svg{width:44px;height:44px;opacity:.2;margin-bottom:4px}
+.empty-title{font-family:var(--serif);font-size:1.05rem;color:var(--text-2)}
+
+/* ─── LOADING ─── */
+.loading-overlay{display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:60px 20px;flex:1}
+.loading-overlay.show{display:flex}
+.spinner{width:26px;height:26px;border:2.5px solid var(--surf-3);border-top-color:var(--accent);border-radius:50%;animation:spin .75s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-msg{color:var(--text-2);font-size:.88rem;text-align:center;line-height:1.5;max-width:260px}
+
+/* ─── READER ─── */
+.reader-header{
+  position:sticky;top:0;z-index:40;height:52px;
+  background:rgba(8,8,8,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 4px 0 4px;gap:0;
+}
+.reader-title-wrap{flex:1;overflow:hidden;padding:0 4px}
+.reader-title{font-family:var(--serif);font-size:.95rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reader-sub{font-size:.7rem;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reader-scroll{
+  flex:1;overflow-y:auto;overscroll-behavior:contain;
+  padding:16px 18px calc(120px + env(safe-area-inset-bottom));
+  max-width:680px;margin:0 auto;width:100%;
+}
+.ch-divider{
+  display:flex;align-items:center;gap:10px;
+  margin:30px 0 18px;cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+.ch-divider:first-child{margin-top:0}
+.ch-divider-line{flex:1;height:1px;background:var(--border)}
+.ch-divider-pill{
+  font-family:var(--sans);font-size:.7rem;font-weight:700;
+  color:var(--accent);text-transform:uppercase;letter-spacing:.08em;
+  white-space:nowrap;padding:5px 12px;
+  background:var(--accent-bg);border-radius:20px;
+  transition:background .15s,color .15s;flex-shrink:0;
+}
+.ch-divider:active .ch-divider-pill{background:var(--accent);color:#fff}
+.para{
+  font-family:var(--serif);font-size:1.05rem;line-height:1.9;
+  color:var(--text-2);margin-bottom:1em;
+  padding:5px 10px 5px 13px;border-left:3px solid transparent;
+  border-radius:0 var(--r-sm) var(--r-sm) 0;cursor:pointer;
+  transition:background .18s,border-color .18s,color .18s;-webkit-tap-highlight-color:transparent;
+}
+.para:active{background:var(--accent-dim)}
+.para.active{background:var(--accent-bg);border-left-color:var(--accent);color:var(--text)}
+
+/* ─── PLAYER ─── */
+#player{
+  position:fixed;bottom:0;left:0;right:0;z-index:50;
+  background:var(--player-bg);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-top:1px solid var(--border);
+  padding:8px 14px calc(8px + env(safe-area-inset-bottom));
+  display:none;flex-direction:column;gap:6px;
+}
+#player.show{display:flex}
+.p-bar{height:3px;background:var(--surf-3);border-radius:2px;overflow:hidden}
+.p-bar-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .4s linear;width:0%}
+.p-controls{
+  display:grid;
+  grid-template-columns:56px 1fr 44px;
+  align-items:center;
+  gap:6px;
+}
+.p-core{display:flex;align-items:center;justify-content:center;gap:2px}
+.p-btn{
+  width:44px;height:44px;display:flex;align-items:center;justify-content:center;
+  background:none;border:none;border-radius:50%;color:var(--text);
+  cursor:pointer;transition:background .15s;-webkit-tap-highlight-color:transparent;
+}
+.p-btn svg{width:22px;height:22px}
+.p-btn:active{background:rgba(255,255,255,.07)}
+.p-btn.big{width:52px;height:52px}
+.p-btn.big svg{width:28px;height:28px}
+.p-speed{
+  background:var(--surf-2);border:1px solid var(--border);border-radius:20px;
+  padding:0 10px;height:34px;
+  color:var(--text-2);font-family:var(--sans);font-size:.8rem;font-weight:500;
+  cursor:pointer;transition:background .15s;-webkit-tap-highlight-color:transparent;
+  width:100%;
+}
+.p-speed:active{background:var(--surf-3)}
+.p-voice{
+  width:40px;height:40px;display:flex;align-items:center;justify-content:center;
+  background:var(--surf-2);border:1px solid var(--border);border-radius:50%;
+  color:var(--text-2);cursor:pointer;transition:background .15s,color .15s,border-color .15s;
+  -webkit-tap-highlight-color:transparent;
+}
+.p-voice svg{width:17px;height:17px}
+.p-voice:active,.p-voice.on{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
+.p-info{display:flex;align-items:center;justify-content:space-between;padding:0 2px}
+.p-count{font-size:.7rem;color:var(--text-3);font-variant-numeric:tabular-nums}
+.p-sleep-ind{font-size:.7rem;color:var(--accent);font-weight:500;display:none}
+.p-sleep-ind.show{display:block}
+
+/* ─── SHEETS ─── */
+#backdrop{
+  position:fixed;inset:0;background:rgba(0,0,0,.65);
+  z-index:60;opacity:0;pointer-events:none;transition:opacity .25s;
+}
+#backdrop.show{opacity:1;pointer-events:auto}
+.sheet{
+  position:fixed;bottom:0;left:0;right:0;z-index:70;
+  background:var(--sheet-bg);border-top:1px solid var(--border);
+  border-radius:20px 20px 0 0;
+  transform:translateY(100%);transition:transform .3s cubic-bezier(.32,.72,0,1);
+  padding-bottom:env(safe-area-inset-bottom);
+  display:flex;flex-direction:column;
+}
+.sheet.open{transform:translateY(0)}
+.sheet-handle{width:36px;height:4px;background:var(--surf-3);border-radius:2px;margin:12px auto 0;flex-shrink:0}
+.sheet-head{display:flex;align-items:center;padding:14px 16px 8px;gap:10px;flex-shrink:0}
+.sheet-title{font-family:var(--serif);font-size:1.05rem;font-weight:500;flex:1}
+.sheet-close{
+  width:32px;height:32px;display:flex;align-items:center;justify-content:center;
+  background:var(--surf-2);border:none;border-radius:50%;color:var(--text-2);
+  cursor:pointer;-webkit-tap-highlight-color:transparent;flex-shrink:0;
+}
+.sheet-close svg{width:15px;height:15px}
+
+/* ─── VOICE SHEET ─── */
+#voice-sheet{max-height:72dvh}
+.voice-list{overflow-y:auto;padding:4px 10px 16px;display:flex;flex-direction:column;gap:3px}
+.voice-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r-sm);cursor:pointer;transition:background .15s;-webkit-tap-highlight-color:transparent}
+.voice-item:active,.voice-item:hover{background:var(--surf-2)}
+.voice-item.sel{background:var(--accent-bg)}
+.v-radio{width:18px;height:18px;border:2px solid var(--border);border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:border-color .15s}
+.voice-item.sel .v-radio{border-color:var(--accent)}
+.v-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);opacity:0;transition:opacity .15s}
+.voice-item.sel .v-dot{opacity:1}
+.v-info{flex:1;min-width:0}
+.v-name{font-size:.9rem;font-weight:500}
+.v-sub{font-size:.72rem;color:var(--text-2);margin-top:1px}
+.v-badge{background:var(--surf-2);color:var(--text-2);font-size:.68rem;font-weight:700;padding:2px 7px;border-radius:10px;letter-spacing:.04em;flex-shrink:0}
+.voice-item.sel .v-badge{background:var(--accent-bg);color:var(--accent)}
+.v-preview{
+  width:32px;height:32px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--surf-2);border:1px solid var(--border);border-radius:50%;
+  color:var(--text-2);cursor:pointer;transition:background .15s,color .15s;
+  -webkit-tap-highlight-color:transparent;
+}
+.v-preview svg{width:14px;height:14px}
+.v-preview.on{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
+.voice-gender-hd{
+  font-size:.68rem;font-weight:700;color:var(--accent);
+  text-transform:uppercase;letter-spacing:.1em;
+  padding:12px 12px 6px;
+}
+.voice-gender-hd:first-child{padding-top:4px}
+.voice-locale-hd{
+  font-size:.65rem;font-weight:600;color:var(--text-3);
+  text-transform:uppercase;letter-spacing:.08em;
+  padding:8px 14px 3px;
+}
+
+/* ─── SPEED SHEET ─── */
+.speed-opts,.sleep-opts{padding:6px 10px 16px;display:flex;flex-direction:column;gap:1px}
+.speed-opt,.sleep-opt{
+  display:flex;align-items:center;padding:13px 14px;border-radius:var(--r-sm);
+  cursor:pointer;font-size:.95rem;color:var(--text-2);
+  transition:background .15s;-webkit-tap-highlight-color:transparent;
+}
+.speed-opt:active,.sleep-opt:active{background:var(--surf-2)}
+.speed-opt.sel,.sleep-opt.sel{color:var(--accent);font-weight:600}
+.opt-check{margin-left:auto;display:none}
+.opt-check svg{width:18px;height:18px;color:var(--accent)}
+.speed-opt.sel .opt-check,.sleep-opt.sel .opt-check{display:block}
+
+/* ─── STORY SHEET ─── */
+#story-sheet{max-height:80dvh}
+.story-scroll{overflow-y:auto;padding:0 14px 20px;flex:1}
+.story-section{margin-bottom:20px}
+.story-section-label{
+  font-size:.68rem;font-weight:700;color:var(--text-3);
+  text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px;
+}
+.story-summary{
+  font-family:var(--serif);font-size:.95rem;line-height:1.75;color:var(--text-2);
+  white-space:pre-wrap;word-break:break-word;
+}
+.story-summary.collapsed{
+  display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;
+}
+.story-expand{
+  background:none;border:none;color:var(--accent);font-family:var(--sans);font-size:.8rem;
+  cursor:pointer;padding:4px 0;margin-top:4px;display:block;
+  -webkit-tap-highlight-color:transparent;
+}
+.tag-group{display:flex;flex-wrap:wrap;gap:5px;margin-top:0}
+.tag-pill{
+  font-family:var(--sans) !important;
+  font-size:.72rem;font-weight:400;
+  letter-spacing:.02em;line-height:1.45;
+  padding:3px 8px;border-radius:4px;
+  border:1px solid;background:transparent;
+}
+.tp-rating { color:var(--t-rating); border-color:var(--t-rating-bd) }
+.tp-fandom { color:var(--t-fandom); border-color:var(--t-fandom-bd) }
+.tp-ship   { color:var(--t-ship);   border-color:var(--t-ship-bd) }
+.tp-char   { color:var(--t-char);   border-color:var(--t-char-bd) }
+.tp-tag    { color:var(--t-tag);    border-color:var(--t-tag-bd) }
+.tp-more   { color:var(--text-3);   border-color:var(--border); font-weight:400 }
+.story-stats{display:flex;gap:20px;flex-wrap:wrap}
+.stat-item{display:flex;flex-direction:column;gap:1px}
+.stat-val{font-size:.9rem;font-weight:600;color:var(--text)}
+.stat-label{font-size:.68rem;color:var(--text-3)}
+.ao3-link{
+  display:inline-flex;align-items:center;gap:6px;
+  color:var(--accent);font-size:.85rem;text-decoration:none;
+  padding:6px 0 20px;
+}
+.ao3-link svg{width:13px;height:13px;flex-shrink:0}
+.section-divider{height:1px;background:var(--border);margin:20px 0 16px}
+.toc-item{
+  display:flex;align-items:center;gap:12px;padding:11px 12px;
+  border-radius:var(--r-sm);cursor:pointer;transition:background .15s;
+  -webkit-tap-highlight-color:transparent;
+}
+.toc-item:active,.toc-item:hover{background:var(--surf-2)}
+.toc-item.cur{background:var(--accent-bg)}
+.toc-num{font-size:.75rem;font-weight:700;color:var(--text-3);min-width:22px;font-variant-numeric:tabular-nums}
+.toc-item.cur .toc-num{color:var(--accent)}
+.toc-name{flex:1;font-family:var(--serif);font-size:.95rem;min-width:0}
+.toc-item.cur .toc-name{color:var(--accent)}
+.toc-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);flex-shrink:0;display:none}
+.toc-item.cur .toc-dot{display:block}
+.toc-paras{font-size:.7rem;color:var(--text-3);flex-shrink:0}
+
+/* ─── FINISH TOAST ─── */
+#finish-toast{
+  position:fixed;top:60px;
+  left:50%;transform:translateX(-50%) translateY(-10px);
+  background:rgba(16,24,18,.97);backdrop-filter:blur(12px);
+  border:1px solid rgba(122,170,138,.35);
+  border-radius:20px;padding:11px 22px;
+  color:var(--green);font-size:.85rem;font-weight:500;
+  white-space:nowrap;z-index:200;
+  opacity:0;transition:opacity .3s,transform .3s;
+  pointer-events:none;
+}
+#finish-toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
+
+/* ─── SETTINGS ─── */
+.settings-body{padding:4px 16px 20px;display:flex;flex-direction:column;gap:20px}
+.settings-label{font-size:.68rem;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.1em}
+.theme-row{display:flex;gap:14px;flex-wrap:wrap}
+.theme-item{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.theme-swatch{
+  width:48px;height:48px;border-radius:50%;
+  border:3px solid transparent;
+  transition:transform .15s,border-color .15s;
+  position:relative;
+}
+.theme-swatch.active{border-color:var(--text)}
+.theme-swatch:active{transform:scale(.88)}
+.theme-check{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  opacity:0;transition:opacity .15s;
+}
+.theme-check svg{width:18px;height:18px;color:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.theme-swatch.active .theme-check{opacity:1}
+.theme-name{font-size:.68rem;color:var(--text-2);white-space:nowrap}
+.settings-data-row{display:flex;gap:8px;flex-wrap:wrap}
+.settings-data-row .btn-secondary{flex:1;min-width:120px;font-size:.85rem;padding:10px}
+
+/* ─── LOAD SHEET ─── */
+#load-sheet{padding-bottom:calc(env(safe-area-inset-bottom) + 8px)}
+.load-sheet-body{padding:4px 14px 8px;display:flex;flex-direction:column;gap:11px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field-label{font-size:.7rem;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.09em}
+input[type=text],textarea{
+  width:100%;background:var(--surf-2);border:1px solid var(--border);border-radius:var(--r-sm);
+  color:var(--text);padding:11px 13px;font-size:.92rem;font-family:var(--sans);
+  outline:none;transition:border-color .2s;-webkit-appearance:none;
+}
+input[type=text]:focus,textarea:focus{border-color:var(--accent)}
+textarea{resize:vertical;min-height:80px;line-height:1.5}
+::placeholder{color:var(--text-3)}
+.btn-row{display:flex;gap:8px}
+.btn-primary{
+  flex:1;background:var(--accent);color:#fff;border:none;border-radius:var(--r-sm);
+  padding:12px;font-family:var(--sans);font-size:.9rem;font-weight:600;
+  cursor:pointer;transition:opacity .15s;-webkit-tap-highlight-color:transparent;min-height:44px;
+}
+.btn-primary:active{opacity:.8}
+.btn-primary:disabled{opacity:.4;cursor:default}
+.btn-secondary{
+  flex:1;background:var(--surf-2);color:var(--text-2);border:1px solid var(--border);
+  border-radius:var(--r-sm);padding:12px;font-family:var(--sans);font-size:.9rem;
+  cursor:pointer;transition:background .15s;-webkit-tap-highlight-color:transparent;min-height:44px;
+}
+.btn-secondary:active{background:var(--surf-3)}
+.btn-secondary:disabled{opacity:.4;cursor:default}
+.or-row{display:flex;align-items:center;gap:10px;color:var(--text-3);font-size:.75rem}
+.or-row::before,.or-row::after{content:'';flex:1;height:1px;background:var(--border)}
+.msg-box{border-radius:var(--r-sm);font-size:.85rem;padding:10px 13px;line-height:1.5;display:none}
+.msg-box.show{display:block}
+.msg-box.err{background:rgba(200,60,60,.1);border:1px solid rgba(200,60,60,.25);color:#e07070}
+.msg-box.ok{background:var(--green-bg);border:1px solid rgba(122,170,138,.25);color:var(--green)}
+.epub-drop{
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  border:1.5px dashed var(--border);border-radius:var(--r-sm);
+  padding:20px 16px;cursor:pointer;text-align:center;
+  transition:border-color .15s,background .15s;
+  -webkit-tap-highlight-color:transparent;
+}
+.epub-drop:active,.epub-drop:focus-within{border-color:var(--accent);background:var(--accent-dim)}
+.epub-drop svg{width:26px;height:26px;color:var(--text-3)}
+.epub-drop-label{font-size:.88rem;color:var(--text-2);font-weight:500}
+.epub-drop-hint{font-size:.73rem;color:var(--text-3)}
+
+/* ─── FAB ─── */
+#fab {
+  position:fixed;bottom:24px;right:20px;z-index:45;
+  width:56px;height:56px;border-radius:50%;
+  background:var(--accent);color:#fff;border:none;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;
+  box-shadow:0 4px 24px rgba(0,0,0,.45);
+  transition:transform .15s, box-shadow .15s;
+  -webkit-tap-highlight-color:transparent;
+}
+#fab svg{width:24px;height:24px}
+#fab:active{transform:scale(.93);box-shadow:0 2px 10px rgba(0,0,0,.4)}
+#fab.hidden{display:none}
+
+/* ─── MOOD MUSIC ─── */
+.mm-drop{
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  border:1.5px dashed var(--border);border-radius:var(--r);
+  padding:28px 20px;cursor:pointer;text-align:center;
+  transition:border-color .2s,background .2s;
+  -webkit-tap-highlight-color:transparent;
+}
+.mm-drop:active,.mm-drop:focus-within{border-color:var(--accent);background:var(--accent-dim)}
+.mm-drop-icon{color:var(--text-3);opacity:.4;margin-bottom:2px}
+.mm-drop-icon svg{width:40px;height:40px}
+.mm-drop-title{font-family:var(--serif);font-size:.98rem;font-style:italic;color:var(--text-2)}
+.mm-drop-hint{font-size:.72rem;color:var(--text-3)}
+.mm-player{flex-direction:column;gap:22px;padding:2px 0 4px;display:none}
+.mm-player.visible{display:flex}
+.mm-top{display:flex;align-items:center;gap:14px}
+.mm-wave{display:flex;align-items:flex-end;gap:3.5px;height:36px;flex-shrink:0}
+.mm-bar{
+  width:4px;height:28px;border-radius:4px;background:var(--accent);
+  transform-origin:bottom;transition:opacity .35s;
+  animation:mmBeat ease-in-out infinite alternate;
+}
+.mm-bar:nth-child(1){animation-duration:.65s;animation-delay:0s}
+.mm-bar:nth-child(2){animation-duration:.50s;animation-delay:.11s}
+.mm-bar:nth-child(3){animation-duration:.80s;animation-delay:.22s}
+.mm-bar:nth-child(4){animation-duration:.60s;animation-delay:.07s}
+.mm-bar:nth-child(5){animation-duration:.72s;animation-delay:.16s}
+@keyframes mmBeat{from{transform:scaleY(.1);opacity:.2}to{transform:scaleY(1);opacity:1}}
+.mm-player.paused .mm-bar{animation-play-state:paused;opacity:.15}
+.mm-info{flex:1;min-width:0}
+.mm-track-name{
+  font-family:var(--serif);font-size:1rem;font-style:italic;
+  color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35;
+}
+.mm-track-label{font-size:.72rem;color:var(--text-3);margin-top:3px}
+.mm-mid{display:flex;align-items:center;gap:14px}
+.mm-play{
+  width:54px;height:54px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--accent);border:none;border-radius:50%;color:#fff;
+  cursor:pointer;transition:opacity .15s,transform .15s;
+  -webkit-tap-highlight-color:transparent;
+  box-shadow:0 2px 18px rgba(0,0,0,.35);
+}
+.mm-play svg{width:28px;height:28px}
+.mm-play:active{opacity:.8;transform:scale(.91)}
+.mm-vol{flex:1;display:flex;align-items:center;gap:10px}
+.mm-vol-icon{color:var(--text-3);flex-shrink:0}
+.mm-vol-icon svg{width:18px;height:18px}
+input.mm-slider{
+  -webkit-appearance:none;appearance:none;
+  flex:1;height:4px;border-radius:2px;outline:none;cursor:pointer;
+  background:linear-gradient(to right,var(--accent) var(--mm-pct,80%),var(--surf-3) var(--mm-pct,80%));
+}
+input.mm-slider::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;
+  width:22px;height:22px;border-radius:50%;
+  background:var(--accent);cursor:pointer;
+  box-shadow:0 1px 8px rgba(0,0,0,.5);
+  border:2.5px solid rgba(255,255,255,.18);
+  transition:transform .15s;
+}
+input.mm-slider:active::-webkit-slider-thumb{transform:scale(1.3)}
+input.mm-slider::-moz-range-thumb{
+  width:22px;height:22px;border-radius:50%;
+  background:var(--accent);cursor:pointer;border:2.5px solid rgba(255,255,255,.18);
+}
+input.mm-slider::-moz-range-track{height:4px;border-radius:2px;background:var(--surf-3)}
+.mm-vol-pct{
+  font-size:.78rem;font-weight:600;color:var(--text-2);
+  font-variant-numeric:tabular-nums;min-width:30px;text-align:right;flex-shrink:0;
+}
+.mm-footer{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);padding-top:12px;gap:6px}
+.mm-change{
+  display:inline-flex;align-items:center;gap:6px;
+  background:none;border:none;color:var(--text-3);font-family:var(--sans);
+  font-size:.8rem;cursor:pointer;padding:6px 10px;border-radius:var(--r-sm);
+  -webkit-tap-highlight-color:transparent;transition:color .15s,background .15s;
+}
+.mm-change svg{width:14px;height:14px}
+.mm-change:active{color:var(--text);background:var(--surf-2)}
+.mm-def-btn{
+  display:inline-flex;align-items:center;gap:5px;
+  background:none;border:none;color:var(--text-3);font-family:var(--sans);
+  font-size:.78rem;cursor:pointer;padding:5px 8px;border-radius:var(--r-sm);
+  -webkit-tap-highlight-color:transparent;transition:color .15s,background .15s;white-space:nowrap;
+}
+.mm-def-btn svg{width:13px;height:13px}
+.mm-def-btn:active{color:var(--text);background:var(--surf-2)}
+.mm-def-is{
+  display:inline-flex;align-items:center;gap:5px;
+  color:var(--accent);font-size:.78rem;font-weight:500;padding:5px 0;
+}
+.mm-def-is svg{width:13px;height:13px}
+@keyframes mmPulse{0%,100%{opacity:1}50%{opacity:.4}}
+#mood-btn{transition:color .2s}
+#mood-btn.active{color:var(--accent)}
+#mood-btn.playing{color:var(--accent);animation:mmPulse 2.2s ease-in-out infinite}
+#mood-sheet{max-height:72dvh}
+.mood-sheet-body{padding:4px 16px 20px;display:flex;flex-direction:column;gap:12px}
+
+/* ─── BOOKMARKS (paragraph marker + bookmark list in story sheet) ─── */
+.para{position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.para.bm::before{
+  content:'';position:absolute;left:-2px;top:50%;
+  transform:translateY(-50%);
+  width:6px;height:6px;border-radius:50%;
+  background:var(--accent);box-shadow:0 0 0 2px var(--bg);
+}
+.bookmark-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 8px;border-radius:var(--r-sm);
+  -webkit-tap-highlight-color:transparent;
+}
+.bm-mark{color:var(--accent);flex-shrink:0;display:flex;align-items:center}
+.bm-mark svg{width:15px;height:15px}
+.bm-text{flex:1;min-width:0;cursor:pointer}
+.bm-text:active{opacity:.7}
+.bm-snippet{
+  font-family:var(--serif);font-size:.88rem;color:var(--text);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  line-height:1.4;
+}
+.bm-loc{font-size:.7rem;color:var(--text-3);margin-top:2px}
+.bm-del{
+  width:30px;height:30px;flex-shrink:0;
+  background:none;border:none;border-radius:50%;
+  color:var(--text-3);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  -webkit-tap-highlight-color:transparent;
+}
+.bm-del svg{width:13px;height:13px}
+.bm-del:active{color:#e07070;background:rgba(224,112,112,.1)}
+
+/* ─── READER SEARCH BAR ─── */
+.reader-search-bar{
+  display:none;align-items:center;gap:4px;
+  padding:8px 10px;background:var(--surf);
+  border-bottom:1px solid var(--border);
+  position:sticky;top:52px;z-index:35;
+}
+.reader-search-bar.show{display:flex}
+.reader-search-input{
+  flex:1;background:var(--surf-2);border:1px solid var(--border);
+  border-radius:16px;color:var(--text);
+  padding:7px 12px;font-size:.85rem;
+  outline:none;-webkit-appearance:none;
+  transition:border-color .2s;
+}
+.reader-search-input:focus{border-color:var(--accent)}
+.reader-search-count{
+  font-size:.72rem;color:var(--text-3);
+  min-width:42px;text-align:center;
+  font-variant-numeric:tabular-nums;flex-shrink:0;
+}
+.reader-search-bar .icon-btn{width:34px;height:34px}
+.reader-search-bar .icon-btn svg{width:17px;height:17px}
+.para.hit{color:var(--text)}
+.para.hit-cur{
+  background:rgba(196,168,120,.13);
+  border-left-color:#C4A878;
+  color:var(--text);
+}
+
+/* ─── CARD MORE MENU (sheet) ─── */
+.card-action-opt{
+  padding:13px 14px;cursor:pointer;
+  font-size:.92rem;color:var(--text);
+  border-radius:var(--r-sm);
+  transition:background .15s;
+  -webkit-tap-highlight-color:transparent;
+}
+.card-action-opt:active{background:var(--surf-2)}
+.card-action-opt.danger{color:#e07070}
+.card-actions-list{padding:6px 12px 16px;display:flex;flex-direction:column;gap:1px}
+
+/* ─── BACKGROUND LOAD PILL ─── */
+#bg-load-pill{
+  position:fixed;top:8px;left:50%;
+  transform:translateX(-50%) translateY(-80px);
+  z-index:220;
+  background:rgba(16,20,26,.97);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border:1px solid var(--border);
+  border-radius:22px;
+  padding:7px 12px;
+  display:none;align-items:center;gap:8px;
+  max-width:calc(100vw - 24px);
+  color:var(--text);font-size:.82rem;
+  box-shadow:0 4px 24px rgba(0,0,0,.45);
+  transition:transform .25s cubic-bezier(.32,.72,0,1),opacity .2s;
+  opacity:0;
+}
+#bg-load-pill.show{
+  display:flex;
+  transform:translateX(-50%) translateY(0);
+  opacity:1;
+}
+.bg-pill-text{
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  max-width:180px;
+}
+.bg-pill-spinner{
+  width:13px;height:13px;
+  border:2px solid var(--surf-3);
+  border-top-color:var(--accent);
+  border-radius:50%;
+  animation:spin .75s linear infinite;
+  flex-shrink:0;
+}
+.bg-pill-btn{
+  background:var(--accent);color:#fff;border:none;
+  border-radius:14px;padding:4px 11px;
+  font-size:.74rem;font-weight:600;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;flex-shrink:0;
+}
+.bg-pill-btn.secondary{background:var(--surf-2);color:var(--text-2)}
+.bg-pill-btn:active{opacity:.75}
+.bg-pill-close{
+  width:24px;height:24px;flex-shrink:0;
+  background:none;border:none;border-radius:50%;
+  color:var(--text-3);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  -webkit-tap-highlight-color:transparent;
+}
+.bg-pill-close svg{width:13px;height:13px}
+.bg-pill-close:active{color:var(--text);background:var(--surf-2)}
+
+/* Op-pill: same look as bg-load-pill, stacked below so both can show at once. */
+#op-pill{
+  position:fixed;top:8px;left:50%;
+  transform:translateX(-50%) translateY(-80px);
+  z-index:219;
+  background:rgba(16,20,26,.97);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border:1px solid var(--border);
+  border-radius:22px;
+  padding:7px 12px;
+  display:none;align-items:center;gap:8px;
+  max-width:calc(100vw - 24px);
+  color:var(--text);font-size:.82rem;
+  box-shadow:0 4px 24px rgba(0,0,0,.45);
+  transition:transform .25s cubic-bezier(.32,.72,0,1),opacity .2s,top .2s;
+  opacity:0;
+}
+#op-pill.show{
+  display:flex;
+  transform:translateX(-50%) translateY(0);
+  opacity:1;
+}
+#op-pill.stacked{top:58px}
+.op-pill-dot{
+  width:8px;height:8px;border-radius:50%;flex-shrink:0;
+}
+.op-pill-dot.success{background:var(--green)}
+.op-pill-dot.info{background:var(--accent)}
+.op-pill-dot.error{background:#e07070}
+.op-pill-close{
+  width:22px;height:22px;flex-shrink:0;
+  background:none;border:none;border-radius:50%;
+  color:var(--text-3);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  -webkit-tap-highlight-color:transparent;
+}
+.op-pill-close svg{width:13px;height:13px}
+.op-pill-close:active{color:var(--text);background:var(--surf-2)}
+
+/* ─── LIBRARY MULTI-SELECT BAR (overlays tabs when active) ─── */
+.lib-select-bar{
+  display:none;align-items:center;gap:6px;
+  padding:8px 10px 8px 4px;
+  background:rgba(8,8,8,.96);
+  border-bottom:1px solid var(--border);
+}
+.lib-select-bar.show{display:flex}
+.lib-select-cancel{width:36px;height:36px;flex-shrink:0;color:var(--text-2)}
+.lib-select-count{
+  flex:1;font-size:.85rem;color:var(--text);
+  font-weight:500;font-variant-numeric:tabular-nums;
+}
+.lib-select-btn{
+  background:var(--surf-2);border:1px solid var(--border);
+  color:var(--text);border-radius:14px;
+  padding:6px 12px;font-size:.78rem;font-weight:500;
+  cursor:pointer;flex-shrink:0;
+  -webkit-tap-highlight-color:transparent;
+}
+.lib-select-btn:active{background:var(--surf-3)}
+.lib-select-btn.danger{color:#e07070;border-color:rgba(224,112,112,.3)}
+
+/* When in select mode, hide the tabs row + search bar visually */
+.lib-tabs-wrap.selecting > .lib-tabs-row,
+.lib-tabs-wrap.selecting > .lib-search-bar{display:none}
+
+/* ─── FIC CARD: select mode + collection chips ─── */
+.fic-card .card-check{
+  width:22px;height:22px;flex-shrink:0;border-radius:50%;
+  border:2px solid var(--border);
+  display:none;align-items:center;justify-content:center;
+  margin-right:2px;color:transparent;
+}
+.fic-card .card-check svg{width:14px;height:14px}
+body.selecting .fic-card .card-check{display:flex}
+body.selecting .fic-card.sel .card-check{
+  background:var(--accent);border-color:var(--accent);color:#fff;
+}
+body.selecting .fic-card .card-actions{display:none}
+body.selecting .fic-card{cursor:pointer}
+.fic-card.sel{background:rgba(255,255,255,.04)}
+
+/* Collection chips on cards */
+.card-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.card-chip{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:.68rem;font-weight:500;line-height:1;
+  padding:3px 7px 3px 9px;
+  border-radius:10px;
+  background:var(--chip-bg);color:var(--chip-color);
+  border:1px solid var(--chip-bd);
+  -webkit-tap-highlight-color:transparent;cursor:pointer;
+}
+.card-chip-x{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:14px;height:14px;border-radius:50%;
+  font-size:.85rem;line-height:1;opacity:.6;
+}
+.card-chip:active .card-chip-x{opacity:1;background:rgba(255,255,255,.08)}
+
+/* ─── COLLECTION EDITOR + PICKER SHEETS ─── */
+.col-edit-body{padding:6px 16px 20px;display:flex;flex-direction:column;gap:14px}
+.col-color-row{display:flex;flex-wrap:wrap;gap:10px}
+.col-color-swatch{
+  width:36px;height:36px;border-radius:50%;cursor:pointer;
+  border:3px solid transparent;
+  transition:transform .15s,border-color .15s;
+  -webkit-tap-highlight-color:transparent;
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;
+}
+.col-color-swatch:active{transform:scale(.9)}
+.col-color-swatch.sel{border-color:var(--text)}
+.col-color-swatch svg{width:16px;height:16px;opacity:0;transition:opacity .15s}
+.col-color-swatch.sel svg{opacity:1}
+.btn-secondary.danger{color:#e07070;border-color:rgba(224,112,112,.3)}
+
+.col-pick-list{padding:4px 12px 16px;display:flex;flex-direction:column;gap:2px}
+.col-pick-item{
+  display:flex;align-items:center;gap:10px;
+  padding:11px 12px;border-radius:var(--r-sm);
+  cursor:pointer;transition:background .15s;
+  -webkit-tap-highlight-color:transparent;
+}
+.col-pick-item:active{background:var(--surf-2)}
+.col-pick-dot{width:14px;height:14px;border-radius:50%;flex-shrink:0}
+.col-pick-name{flex:1;font-size:.92rem;color:var(--text)}
+.col-pick-empty{
+  padding:20px;text-align:center;color:var(--text-3);font-size:.85rem;
+}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<!-- ══ LIBRARY SCREEN ══ -->
+<div id="screen-lib" class="screen active">
+
+  <!-- Hero header replaces sticky app-header on library screen.
+       Default is the CSS gradient; a user-picked image (settings) fills the img. -->
+  <div class="lib-hero">
+    <img class="lib-hero-gif" id="lib-hero-img" alt="" aria-hidden="true" hidden>
+    <div class="lib-hero-overlay"></div>
+    <div class="lib-hero-content">
+      <div class="lib-hero-logo">
+        <span class="lib-hero-title"><span class="lib-hero-bracket" aria-hidden="true">⌜</span><span>A<em>loud</em></span><span class="lib-hero-bracket" aria-hidden="true">⌝</span></span>
+        <span class="lib-hero-sub">listen to your library</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky tabs + search below hero -->
+  <div class="lib-tabs-wrap" id="lib-tabs-wrap">
+    <div class="lib-tabs-row">
+      <div class="lib-tabs" id="lib-tabs"></div>
+      <button class="icon-btn lib-tabs-search" id="lib-search-toggle" aria-label="Search library" aria-expanded="false">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      </button>
+      <button class="icon-btn lib-tabs-settings" id="settings-btn" aria-label="Appearance settings">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 15.5A3.5 3.5 0 018.5 12 3.5 3.5 0 0112 8.5a3.5 3.5 0 013.5 3.5 3.5 3.5 0 01-3.5 3.5m7.43-2.92c.04-.3.07-.62.07-.93s-.03-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.27c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.57 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58z"/></svg>
+      </button>
+    </div>
+    <div class="lib-select-bar" id="lib-select-bar">
+      <button class="icon-btn lib-select-cancel" id="lib-select-cancel" aria-label="Cancel selection">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+      </button>
+      <span class="lib-select-count" id="lib-select-count">0 selected</span>
+      <button class="lib-select-btn" id="lib-select-add">Add to…</button>
+      <button class="lib-select-btn" id="lib-select-remove" style="display:none">Remove</button>
+    </div>
+    <div class="lib-search-bar" id="lib-search-bar">
+      <input class="lib-search-input" id="lib-search-input" type="search" placeholder="Search titles &amp; authors…" autocomplete="off" autocorrect="off" spellcheck="false">
+      <button class="lib-search-clear" id="lib-search-clear" aria-label="Clear search">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="lib-loading" class="loading-overlay">
+    <div class="spinner"></div>
+    <p class="loading-msg" id="lib-msg">Fetching story…</p>
+  </div>
+  <div class="lib-scroll" id="lib-scroll"></div>
+</div>
+
+<!-- ══ FAB ══ -->
+<button id="fab" aria-label="Load new fic">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+</button>
+
+<!-- ══ LOAD SHEET ══ -->
+<div id="load-sheet" class="sheet" role="dialog" aria-label="Load fic">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head">
+    <span class="sheet-title">Add a story</span>
+    <button class="sheet-close" id="load-close" aria-label="Close">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+    </button>
+  </div>
+  <div class="load-sheet-body">
+    <div class="field">
+      <div class="field-label">AO3 URL</div>
+      <input type="text" id="url-input" inputmode="url" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="https://archiveofourown.org/works/…">
+    </div>
+    <button class="btn-primary" id="load-url-btn">Load &amp; Play</button>
+    <div class="or-row">or paste text</div>
+    <div class="field">
+      <div class="field-label">Raw text</div>
+      <textarea id="raw-input" rows="4" placeholder="Paste text here…"></textarea>
+    </div>
+    <button class="btn-primary" id="load-raw-btn">Load text</button>
+    <div class="or-row">or upload EPUB</div>
+    <label class="epub-drop" for="epub-input">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 5h-3v5.5a2.5 2.5 0 01-5 0 2.5 2.5 0 012.5-2.5c.57 0 1.08.19 1.5.5V5h4v2zm-9 13c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V8c0-1.1.9-2 2-2v13h7z"/></svg>
+      <span class="epub-drop-label">Tap to select an .epub file</span>
+      <span class="epub-drop-hint">AO3 work page → Download → EPUB</span>
+    </label>
+    <input type="file" id="epub-input" accept=".epub" style="display:none">
+    <div class="msg-box err" id="error-box"></div>
+    <div class="msg-box ok" id="success-box"></div>
+  </div>
+</div>
+
+<!-- ══ READER SCREEN ══ -->
+<div id="screen-reader" class="screen">
+  <header class="reader-header">
+    <button class="icon-btn" id="back-btn" aria-label="Back">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+    </button>
+    <div class="reader-title-wrap">
+      <div class="reader-title" id="reader-title"></div>
+      <div class="reader-sub" id="reader-sub"></div>
+    </div>
+    <button class="icon-btn" id="reader-search-btn" aria-label="Search in fic">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+    </button>
+    <button class="icon-btn" id="story-btn" aria-label="Story info &amp; chapters">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9h14V7H3v2zm0 4h14v-2H3v2zm0 4h14v-2H3v2zm16 0h2v-2h-2v2zm0-10v2h2V7h-2zm0 6h2v-2h-2v2z"/></svg>
+    </button>
+    <button class="icon-btn" id="sleep-btn" aria-label="Sleep timer">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/></svg>
+    </button>
+    <button class="icon-btn" id="mood-btn" aria-label="Mood music">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+    </button>
+  </header>
+  <div class="reader-search-bar" id="reader-search-bar">
+    <input class="reader-search-input" id="reader-search-input" type="search" placeholder="Find in story…" autocomplete="off" autocorrect="off" spellcheck="false">
+    <span class="reader-search-count" id="reader-search-count"></span>
+    <button class="icon-btn" id="reader-search-prev" aria-label="Previous match">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z"/></svg>
+    </button>
+    <button class="icon-btn" id="reader-search-next" aria-label="Next match">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>
+    </button>
+    <button class="icon-btn" id="reader-search-close" aria-label="Close search">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+    </button>
+  </div>
+  <div class="reader-scroll" id="reader-scroll">
+    <div id="reader-content"></div>
+  </div>
+</div>
+
+<!-- ══ PLAYER ══ -->
+<div id="player">
+  <div class="p-bar"><div class="p-bar-fill" id="p-fill"></div></div>
+  <div class="p-controls">
+    <button class="p-speed" id="speed-btn">1×</button>
+    <div class="p-core">
+      <button class="p-btn" id="prev-btn" aria-label="Previous paragraph">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+      </button>
+      <button class="p-btn big" id="play-btn" aria-label="Play / Pause">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+      <button class="p-btn" id="next-btn" aria-label="Next paragraph">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+      </button>
+    </div>
+    <button class="p-voice" id="voice-btn" aria-label="Choose voice">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM16.5 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+    </button>
+  </div>
+  <div class="p-info">
+    <span class="p-count" id="p-count">0 / 0</span>
+    <span class="p-sleep-ind" id="p-sleep-ind"></span>
+  </div>
+</div>
+
+<!-- ══ FINISH TOAST ══ -->
+<div id="finish-toast">The end.</div>
+
+<!-- ══ VOICE SHEET ══ -->
+<div id="voice-sheet" class="sheet" role="dialog" aria-label="Voice">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head">
+    <span class="sheet-title">Voice</span>
+    <button class="sheet-close" id="voice-close" aria-label="Close">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+    </button>
+  </div>
+  <div class="voice-list" id="voice-list"></div>
+</div>
+
+<!-- ══ SPEED SHEET ══ -->
+<div id="speed-sheet" class="sheet" role="dialog" aria-label="Speed">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head">
+    <span class="sheet-title">Speed</span>
+    <button class="sheet-close" id="speed-close" aria-label="Close">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+    </button>
+  </div>
+  <div class="speed-opts" id="speed-opts"></div>
+</div>
+
+<!-- ══ STORY SHEET ══ -->
+<div id="story-sheet" class="sheet" role="dialog" aria-label="Story info">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head">
+    <span class="sheet-title">Story</span>
+    <button class="sheet-close" id="story-close" aria-label="Close">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+    </button>
+  </div>
+  <div class="story-scroll" id="story-scroll"></div>
+</div>
+
+<!-- ══ SLEEP SHEET ══ -->
+<div id="sleep-sheet" class="sheet" role="dialog" aria-label="Sleep timer">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head">
+    <span class="sheet-title">Sleep Timer</span>
+    <button class="sheet-close" id="sleep-close" aria-label="Close">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+    </button>
+  </div>
+  <div class="sleep-opts" id="sleep-opts"></div>
+</div>
+
+<!-- ══ SETTINGS SHEET ══ -->
+<div id="settings-sheet" class="sheet" role="dialog" aria-label="Appearance">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head">
+    <span class="sheet-title">Appearance</span>
+    <button class="sheet-close" id="settings-close" aria-label="Close">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+    </button>
+  </div>
+  <div class="settings-body">
+    <div class="settings-label">Colour theme</div>
+    <div class="theme-row" id="theme-row"></div>
+    <div class="settings-label">Header image</div>
+    <div class="settings-data-row">
+      <button class="btn-secondary" id="header-change-btn">Change image / GIF</button>
+      <button class="btn-secondary" id="header-reset-btn">Reset to default</button>
+    </div>
+    <input type="file" id="header-input" accept="image/*,.gif" style="display:none">
+    <div class="settings-label">Backup</div>
+    <div class="settings-data-row">
+      <button class="btn-secondary" id="export-btn">Export library</button>
+      <button class="btn-secondary" id="import-btn">Import backup</button>
+    </div>
+    <input type="file" id="import-input" accept=".json" style="display:none">
+  </div>
+</div>
+
+<!-- ══ MOOD MUSIC SHEET ══ -->
+<div id="mood-sheet" class="sheet" role="dialog" aria-label="Mood music">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head">
+    <span class="sheet-title">Soundtracks</span>
+    <button class="sheet-close" id="mood-close" aria-label="Close">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+    </button>
+  </div>
+  <div class="mood-sheet-body">
+    <label class="mm-drop" id="mm-drop" for="mood-input">
+      <div class="mm-drop-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+      </div>
+      <span class="mm-drop-title">Load your soundtrack</span>
+      <span class="mm-drop-hint">Any audio file from your device · loops automatically</span>
+    </label>
+    <input type="file" id="mood-input" accept="audio/*,video/mp4,.mp4,.m4a,.m4b,.aac" style="display:none">
+    <div class="mm-player paused" id="mm-player">
+      <div class="mm-top">
+        <div class="mm-wave">
+          <div class="mm-bar"></div><div class="mm-bar"></div><div class="mm-bar"></div>
+          <div class="mm-bar"></div><div class="mm-bar"></div>
+        </div>
+        <div class="mm-info">
+          <div class="mm-track-name" id="mm-track-name">—</div>
+          <div class="mm-track-label">music · loops</div>
+        </div>
+      </div>
+      <div class="mm-mid">
+        <button class="mm-play" id="mm-play-btn" aria-label="Play / Pause mood music">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+        <div class="mm-vol">
+          <div class="mm-vol-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+          </div>
+          <input type="range" class="mm-slider" id="mm-slider" min="0" max="1" step="any" value="0.8" style="--mm-pct:80%" aria-label="Volume">
+          <span class="mm-vol-pct" id="mm-vol-pct">80%</span>
+        </div>
+      </div>
+      <div class="mm-footer">
+        <button class="mm-change" id="mm-change-btn">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+          Change track
+        </button>
+        <div style="display:flex;align-items:center;gap:4px">
+          <button class="mm-def-btn" id="mm-def-restore" style="display:none">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
+            Default
+          </button>
+          <button class="mm-def-btn" id="mm-def-save" style="display:none">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15l-5-2.18L7 18V5h10v13z"/></svg>
+            Save as default
+          </button>
+          <span class="mm-def-is" id="mm-def-is" style="display:none">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>
+            Default
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ COLLECTION EDITOR (create / rename / recolor / delete a tab) ══ -->
+<div id="col-edit-sheet" class="sheet" role="dialog" aria-label="Edit collection">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head">
+    <span class="sheet-title" id="col-edit-title">New collection</span>
+    <button class="sheet-close" id="col-edit-close" aria-label="Close">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+    </button>
+  </div>
+  <div class="col-edit-body">
+    <div class="field">
+      <div class="field-label">Name</div>
+      <input type="text" id="col-edit-name" maxlength="40" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Collection name">
+    </div>
+    <div class="field">
+      <div class="field-label">Colour</div>
+      <div class="col-color-row" id="col-color-row"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-primary" id="col-edit-save">Save</button>
+      <button class="btn-secondary danger" id="col-edit-delete" style="display:none">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ COLLECTION PICKER (used by multi-select "Add to…") ══ -->
+<div id="col-pick-sheet" class="sheet" role="dialog" aria-label="Choose collection">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head">
+    <span class="sheet-title">Add to collection</span>
+    <button class="sheet-close" id="col-pick-close" aria-label="Close">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+    </button>
+  </div>
+  <div class="col-pick-list" id="col-pick-list"></div>
+</div>
+
+<!-- ══ CARD ACTIONS SHEET ══ -->
+<div id="card-actions-sheet" class="sheet" role="dialog" aria-label="Fic actions">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head">
+    <span class="sheet-title" id="card-actions-title">Actions</span>
+    <button class="sheet-close" id="card-actions-close" aria-label="Close">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+    </button>
+  </div>
+  <div class="card-actions-list" id="card-actions-list"></div>
+</div>
+
+<!-- ══ BACKGROUND LOAD PILL ══ -->
+<div id="bg-load-pill"></div>
+
+<!-- ══ OPERATION STATUS PILL (e.g. checking for new chapters) ══ -->
+<div id="op-pill"></div>
+
+<div id="backdrop"></div>
+<audio id="audio-main" preload="auto"></audio>
+<audio id="audio-preview" preload="none"></audio>
+<audio id="audio-mood" preload="none" loop></audio>
+
+<script>
+const IC = {
+  play:    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>`,
+  pause:   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>`,
+  speaker: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>`,
+  check:   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>`,
+  trash:   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>`,
+  book:    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg>`,
+  link:    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M19 19H5V5h7V3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg>`,
+  bookmark:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>`,
+  more:    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>`,
+  search:  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>`,
+  close:   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>`,
+  chUp:    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z"/></svg>`,
+  chDown:  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>`,
+  refresh: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>`,
+};
+
+const SPEEDS     = [0.75, 1, 1.25, 1.5, 2];
+const SLEEP_OPTS = [{l:'Off',m:0},{l:'15 min',m:15},{l:'30 min',m:30},{l:'45 min',m:45},{l:'1 hour',m:60}];
+const MAX_LIB    = 500;
+const PREVIEW_TXT= "Hello, I'll be narrating your story today.";
+
+const THEMES = [
+  { id:'sapphire', name:'Sapphire',      accent:'#4F6FAF', rgb:'79,111,175' },
+  { id:'emerald',  name:'Dark Emerald',  accent:'#3E6B5B', rgb:'62,107,91' },
+  { id:'amethyst', name:'Amethyst',      accent:'#6E4C7E', rgb:'110,76,126' },
+  { id:'graphite', name:'Graphite',      accent:'#8A94A8', rgb:'138,148,168' },
+  { id:'ember',    name:'Ember',         accent:'#C79A63', rgb:'196,136, 90' },
+  { id:'rouge',    name:'Rouge',         accent:'#9f3f4d', rgb:'194,85,100' },
+  { id:'sepia',    name:'Sepia',         accent:'#9A735A', rgb:'154,115, 90' },
+];
+
+function applyTheme(id) {
+  const t = THEMES.find(t=>t.id===id) || THEMES[0];
+  const r = document.documentElement;
+  r.style.setProperty('--accent',      t.accent);
+  r.style.setProperty('--accent-bg',   `rgba(${t.rgb},.13)`);
+  r.style.setProperty('--accent-dim',  `rgba(${t.rgb},.06)`);
+  r.style.setProperty('--t-fandom',    t.accent);
+  r.style.setProperty('--t-fandom-bd', `rgba(${t.rgb},.45)`);
+  localStorage.setItem('fr_theme', id);
+  st.theme = id;
+  document.querySelectorAll('.theme-swatch').forEach(el =>
+    el.classList.toggle('active', el.dataset.tid === id));
+}
+
+const st = {
+  voice:        localStorage.getItem('fr_voice') || 'en-US-AriaNeural',
+  speed:        parseFloat(localStorage.getItem('fr_speed') || '1'),
+  voices:       [],
+  libFilter:    'all',
+  libSearch:    '',
+  ficKey:       null,
+  ficUrl:       null,
+  ficMeta:      null,
+  paras:        [],
+  chapters:     [],
+  idx:          0,
+  playing:      false,
+  chAnnouncing: false,
+  cache:        {},
+  fetching:     new Set(),
+  sleepMin:     0,
+  sleepEnd:     null,
+  sleepTimer:   null,
+  previewUrl:   null,
+  announceUrl:  null,
+  theme:        localStorage.getItem('fr_theme') || 'ocean',
+  searchQuery:  '',
+  searchHits:   [],
+  searchCur:    -1,
+  bgLoad:       null,
+};
+
+const $ = id => document.getElementById(id);
+const screenLib    = $('screen-lib');
+const screenReader = $('screen-reader');
+const libTabs      = $('lib-tabs');
+const libScroll    = $('lib-scroll');
+const libLoading   = $('lib-loading');
+const libMsg       = $('lib-msg');
+const fab          = $('fab');
+const urlInput     = $('url-input');
+const rawInput     = $('raw-input');
+const errorBox     = $('error-box');
+const successBox   = $('success-box');
+const readerTitle  = $('reader-title');
+const readerSub    = $('reader-sub');
+const readerContent= $('reader-content');
+const readerScroll = $('reader-scroll');
+const player       = $('player');
+const playBtn      = $('play-btn');
+const prevBtn      = $('prev-btn');
+const nextBtn      = $('next-btn');
+const speedBtn     = $('speed-btn');
+const voiceBtn     = $('voice-btn');
+const pFill        = $('p-fill');
+const pCount       = $('p-count');
+const pSleepInd    = $('p-sleep-ind');
+const voiceList    = $('voice-list');
+const speedOpts    = $('speed-opts');
+const storyScroll  = $('story-scroll');
+const sleepOpts    = $('sleep-opts');
+const backdrop     = $('backdrop');
+// audioMain is whichever element is currently playing. A second identical
+// element (audioBuf) decodes the *next* paragraph's clip while this one plays,
+// so advancing is a near-instant swap instead of a load-and-decode stall.
+// The two references swap roles on each paragraph boundary.
+let   audioMain    = $('audio-main');
+let   audioBuf     = (() => {
+  const a = audioMain.cloneNode(false);
+  a.id = 'audio-buf';
+  audioMain.parentNode.insertBefore(a, audioMain.nextSibling);
+  return a;
+})();
+let   _bufIdx      = -1;   // paragraph index currently decoded into audioBuf, or -1
+const audioPreview = $('audio-preview');
+const finishToast  = $('finish-toast');
+
+const libGet = () => { try { return JSON.parse(localStorage.getItem('fr_lib')||'[]'); } catch { return []; } };
+const libSet = a  => localStorage.setItem('fr_lib', JSON.stringify(a));
+
+function libUpsert(key, fields) {
+  let lib = libGet();
+  const i = lib.findIndex(f => f.key === key);
+  if (i >= 0) {
+    const updated = { ...lib[i], ...fields, read: Date.now() };
+    lib.splice(i, 1);
+    lib.unshift(updated);
+  } else {
+    lib.unshift({ key, idx:0, total:0, added:Date.now(), read:Date.now(), status:'reading', ...fields });
+    if (lib.length > MAX_LIB) lib = lib.slice(0, MAX_LIB);
+  }
+  libSet(lib);
+}
+
+// Per-fic content lives in IndexedDB so the library is effectively unlimited
+// (gigabytes of quota vs. localStorage's ~5 MB hard cap). fr_lib stays in
+// localStorage because it's small and lets renderLib() run synchronously.
+const FIC_DB_NAME = 'aloud_fics';
+const FIC_STORE   = 'data';
+let _ficDBPromise = null;
+function ficDB() {
+  if (!_ficDBPromise) {
+    _ficDBPromise = new Promise((resolve, reject) => {
+      const req = indexedDB.open(FIC_DB_NAME, 1);
+      req.onupgradeneeded = e => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(FIC_STORE)) db.createObjectStore(FIC_STORE);
+      };
+      req.onsuccess = e => resolve(e.target.result);
+      req.onerror   = () => reject(req.error);
+    });
+  }
+  return _ficDBPromise;
+}
+async function ficDBPut(key, value) {
+  const db = await ficDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(FIC_STORE, 'readwrite');
+    tx.objectStore(FIC_STORE).put(value, key);
+    tx.oncomplete = () => resolve();
+    tx.onerror    = () => reject(tx.error);
+    tx.onabort    = () => reject(tx.error);
+  });
+}
+async function ficDBGet(key) {
+  const db = await ficDB();
+  return new Promise((resolve, reject) => {
+    const tx  = db.transaction(FIC_STORE, 'readonly');
+    const req = tx.objectStore(FIC_STORE).get(key);
+    req.onsuccess = () => resolve(req.result || null);
+    req.onerror   = () => reject(req.error);
+  });
+}
+async function ficDBDel(key) {
+  const db = await ficDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(FIC_STORE, 'readwrite');
+    tx.objectStore(FIC_STORE).delete(key);
+    tx.oncomplete = () => resolve();
+    tx.onerror    = () => reject(tx.error);
+    tx.onabort    = () => reject(tx.error);
+  });
+}
+
+// One-time migration: copy any fr_d_* blobs left in localStorage into IDB,
+// then remove them so the localStorage quota is freed for fr_lib.
+const _ficMigration = (async () => {
+  const keys = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith('fr_d_')) keys.push(k);
+  }
+  for (const lk of keys) {
+    try {
+      const raw = localStorage.getItem(lk);
+      if (!raw) { localStorage.removeItem(lk); continue; }
+      const ficK = lk.slice(5);
+      const existing = await ficDBGet(ficK);
+      if (!existing) await ficDBPut(ficK, JSON.parse(raw));
+      localStorage.removeItem(lk);
+    } catch { /* skip corrupt entry */ }
+  }
+})().catch(() => {});
+
+async function libSaveData(key, data) {
+  await _ficMigration;
+  try { await ficDBPut(key, data); }
+  catch (e) { console.warn('libSaveData failed:', e); }
+}
+
+async function libData(key) {
+  await _ficMigration;
+  try { return await ficDBGet(key); }
+  catch { return null; }
+}
+
+async function libDel(key) {
+  libSet(libGet().filter(f => f.key !== key));
+  await _ficMigration;
+  try { await ficDBDel(key); } catch {}
+}
+// For AO3 URLs, key off the work ID so chapter links, view_full_work links,
+// and the bare work root all collapse to the same library entry. For other
+// URLs, fall back to the legacy slug-based key. Existing fics keep their
+// old keys via libGet() — if a matching legacy entry exists, reuse its key.
+function ficKey(url) {
+  const m = String(url).match(/archiveofourown\.org\/works\/(\d+)/i);
+  if (m) {
+    const id = m[1];
+    const newKey = 'ao3_' + id;
+    const reWorkId = new RegExp('/works/' + id + '(?:/|\\?|$)');
+    const legacy = libGet().find(f => f.url && reWorkId.test(f.url) && f.key !== newKey);
+    return legacy ? legacy.key : newKey;
+  }
+  return 'u_' + url.replace(/[^a-z0-9]/gi,'_').slice(0,80);
+}
+const ago     = ts  => { const s=(Date.now()-ts)/1e3; return s<60?'just now':s<3600?`${~~(s/60)}m ago`:s<86400?`${~~(s/3600)}h ago`:`${~~(s/86400)}d ago`; };
+const status  = f   => f.status==='planned'?'planned':f.total>0&&f.idx>=f.total-1?'finished':'reading';
+
+// ── User-defined collections ────────────────────────────────────────────────
+// Each collection: { id, name, color (hex), rgb ("r,g,b"), glow (bool) }
+// Each fic stores collections: [id, id, ...] in its fr_lib entry.
+// The built-in "All" tab is implicit (not stored).
+const colGet = () => { try { return JSON.parse(localStorage.getItem('fr_collections')||'[]'); } catch { return []; } };
+const colSet = a  => localStorage.setItem('fr_collections', JSON.stringify(a));
+const colById = id => colGet().find(c => c.id === id) || null;
+function colUpsert(c) {
+  const all = colGet();
+  const i = all.findIndex(x => x.id === c.id);
+  if (i >= 0) all[i] = c; else all.push(c);
+  colSet(all);
+}
+function colDelete(id) {
+  colSet(colGet().filter(c => c.id !== id));
+  // Strip the deleted id from every fic's collections array.
+  const lib = libGet();
+  let changed = false;
+  for (const f of lib) {
+    if (Array.isArray(f.collections) && f.collections.includes(id)) {
+      f.collections = f.collections.filter(x => x !== id);
+      changed = true;
+    }
+  }
+  if (changed) libSet(lib);
+}
+function ficToggleCollection(key, colId) {
+  const lib = libGet();
+  const f = lib.find(x => x.key === key);
+  if (!f) return false;
+  const set = new Set(f.collections || []);
+  if (set.has(colId)) set.delete(colId); else set.add(colId);
+  f.collections = [...set];
+  libSet(lib);
+  return set.has(colId);
+}
+
+// 12 hues at 30° intervals on the colour wheel, matched saturation/lightness
+// so the palette reads as one coherent set rather than ad-hoc picks.
+const COLOR_PRESETS = [
+  { name:'Crimson', hex:'#D9667A', rgb:'217,102,122' },
+  { name:'Coral',   hex:'#E08562', rgb:'224,133,98'  },
+  { name:'Amber',   hex:'#D6A555', rgb:'214,165,85'  },
+  { name:'Lemon',   hex:'#D4C75A', rgb:'212,199,90'  },
+  { name:'Lime',    hex:'#A6C863', rgb:'166,200,99'  },
+  { name:'Fern',    hex:'#6FC182', rgb:'111,193,130' },
+  { name:'Sage',    hex:'#5EC0AC', rgb:'94,192,172'  },
+  { name:'Lagoon',  hex:'#4FBED1', rgb:'79,190,209'  },
+  { name:'Azure',   hex:'#5BA2D8', rgb:'91,162,216'  },
+  { name:'Iris',    hex:'#7681D8', rgb:'118,129,216' },
+  { name:'Violet',  hex:'#9C7BD0', rgb:'156,123,208' },
+  { name:'Mauve',   hex:'#C982BB', rgb:'201,130,187' },
+];
+
+fab.addEventListener('click', () => openSheet('load-sheet'));
+$('load-close').addEventListener('click', () => closeSheet('load-sheet'));
+
+// ── Multi-select state ──────────────────────────────────────────────────────
+const selSt = { active: false, picked: new Set() };
+
+function enterSelectMode() {
+  if (selSt.active) return;
+  selSt.active = true;
+  document.body.classList.add('selecting');
+  $('lib-tabs-wrap').classList.add('selecting');
+  $('lib-select-bar').classList.add('show');
+  updateSelectBar();
+}
+function exitSelectMode() {
+  selSt.active = false;
+  selSt.picked.clear();
+  document.body.classList.remove('selecting');
+  $('lib-tabs-wrap').classList.remove('selecting');
+  $('lib-select-bar').classList.remove('show');
+  document.querySelectorAll('.fic-card.sel').forEach(el => el.classList.remove('sel'));
+}
+function toggleCardSelection(key) {
+  if (selSt.picked.has(key)) selSt.picked.delete(key); else selSt.picked.add(key);
+  const el = document.querySelector(`.fic-card[data-key="${cssEsc(key)}"]`);
+  if (el) el.classList.toggle('sel', selSt.picked.has(key));
+  if (selSt.picked.size === 0) { exitSelectMode(); return; }
+  updateSelectBar();
+}
+function updateSelectBar() {
+  const n = selSt.picked.size;
+  $('lib-select-count').textContent = `${n} selected`;
+  // "Remove from <X>" only meaningful when viewing a custom collection
+  $('lib-select-remove').style.display = (st.libFilter !== 'all' ? '' : 'none');
+}
+const cssEsc = s => (window.CSS && CSS.escape) ? CSS.escape(s) : String(s).replace(/[^a-zA-Z0-9_-]/g, '\\$&');
+
+// ── Library render ──────────────────────────────────────────────────────────
+function renderLib() {
+  renderTabs();
+  renderCards();
+}
+
+function renderTabs() {
+  libTabs.innerHTML = '';
+  const cur = st.libFilter;
+  // "All" — built-in, always first
+  const allBtn = mk('button', 'lib-tab' + (cur === 'all' ? ' active' : ''));
+  allBtn.dataset.f = 'all';
+  allBtn.textContent = 'All';
+  attachTabPress(allBtn, null);
+  libTabs.appendChild(allBtn);
+  // User collections
+  for (const c of colGet()) {
+    const b = mk('button', 'lib-tab' + (cur === c.id ? ' active' : ''));
+    b.dataset.f = c.id;
+    b.dataset.col = '1';
+    b.textContent = c.name;
+    b.style.setProperty('--col-color',      c.hex);
+    b.style.setProperty('--col-rgb',        c.rgb);
+    b.style.setProperty('--col-bg',         `rgba(${c.rgb},.10)`);
+    b.style.setProperty('--col-bg-strong',  `rgba(${c.rgb},.22)`);
+    b.style.setProperty('--col-tx',         c.hex);
+    attachTabPress(b, c.id);
+    libTabs.appendChild(b);
+  }
+  // "+" — create a new collection
+  const addBtn = mk('button', 'lib-tab add-btn');
+  addBtn.textContent = '+';
+  addBtn.setAttribute('aria-label', 'Create collection');
+  addBtn.addEventListener('click', () => openColEditor(null));
+  libTabs.appendChild(addBtn);
+}
+
+// Tap = switch tab. Long-press = open editor (built-in "All" can't be edited).
+function attachTabPress(el, colId) {
+  let timer = null;
+  let longFired = false;
+  const start = () => {
+    longFired = false;
+    if (colId == null) return; // can't long-press "All"
+    timer = setTimeout(() => {
+      longFired = true;
+      timer = null;
+      try { navigator.vibrate?.(15); } catch {}
+      openColEditor(colId);
+    }, 450);
+  };
+  const cancel = () => { if (timer) { clearTimeout(timer); timer = null; } };
+  el.addEventListener('pointerdown', start);
+  el.addEventListener('pointerup',    cancel);
+  el.addEventListener('pointermove',  cancel);
+  el.addEventListener('pointercancel',cancel);
+  el.addEventListener('pointerleave', cancel);
+  el.addEventListener('click', e => {
+    if (longFired) { longFired = false; e.preventDefault(); e.stopPropagation(); return; }
+    const next = colId == null ? 'all' : colId;
+    if (st.libFilter === next) return;
+    st.libFilter = next;
+    renderLib();
+  });
+}
+
+function renderCards() {
+  libScroll.innerHTML = '';
+  const filter = st.libFilter;
+  const q = st.libSearch.toLowerCase();
+  const all = libGet();
+  let lib = filter === 'all'
+    ? all
+    : all.filter(f => Array.isArray(f.collections) && f.collections.includes(filter));
+  if (q) lib = lib.filter(f =>
+    (f.title||'').toLowerCase().includes(q) ||
+    (f.author||'').toLowerCase().includes(q)
+  );
+
+  if (!all.length) {
+    const e = mk('div', 'empty-state');
+    e.innerHTML = `${IC.book}<div class="empty-title">Your library is empty</div><div>Tap + to add your first story</div>`;
+    libScroll.appendChild(e);
+    return;
+  }
+  if (!lib.length) {
+    const e = mk('div', 'empty-state');
+    const label = q ? `Nothing matches "${esc(q)}"` :
+      (filter === 'all' ? 'Nothing here yet' : 'Nothing in this collection — go to "All", long-press cards to select, then "Add to…".');
+    e.innerHTML = `${IC.book}<div class="empty-title">${q ? 'No results' : 'Nothing here'}</div><div>${label}</div>`;
+    libScroll.appendChild(e);
+    return;
+  }
+
+  const allCols = colGet();
+  const colMap  = new Map(allCols.map(c => [c.id, c]));
+  const SLABELS = { reading: 'Reading', finished: 'Finished' };
+
+  lib.forEach(f => {
+    const st_ = status(f);
+    const pct = f.total > 0 ? Math.round(f.idx/f.total*100) : 0;
+    const card = mk('div', 'fic-card ' + st_ + (selSt.picked.has(f.key) ? ' sel' : ''));
+    card.dataset.key = f.key;
+    const doneFill = st_ === 'finished' ? ' done' : '';
+    const donePct  = st_ === 'finished' ? ' done' : '';
+    const pctLabel = pct > 0 || st_ === 'finished' ? pct + '% read' : 'Not started';
+    const chevron  = `<svg class="card-chevron" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z"/></svg>`;
+    const ao3Btn   = f.url
+      ? `<a class="card-icon-btn" href="${esc(f.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" aria-label="Open on AO3">${IC.link}</a>`
+      : '';
+    const cols = (f.collections || []).map(id => colMap.get(id)).filter(Boolean);
+    const chips = cols.length
+      ? `<div class="card-chips">${cols.map(c => `
+          <span class="card-chip" data-col="${esc(c.id)}"
+            style="--chip-bg:rgba(${c.rgb},.13);--chip-color:${c.hex};--chip-bd:rgba(${c.rgb},.4)">
+            ${esc(c.name)}<span class="card-chip-x" aria-label="Remove">×</span>
+          </span>`).join('')}</div>`
+      : '';
+    const sBadge = st_ === 'planned' ? '' : `<span class="s-badge ${st_}">${SLABELS[st_]}</span>`;
+    card.innerHTML = `
+      <div class="card-top">
+        <div class="card-check">${IC.check}</div>
+        <div class="card-text">
+          <div class="card-title">${esc(f.title)}</div>
+          <div class="card-author">${esc(f.author||'')}</div>
+        </div>
+        <div class="card-actions">
+          ${ao3Btn}
+          <button class="card-icon-btn card-more" data-key="${esc(f.key)}" aria-label="More actions">${IC.more}</button>
+        </div>
+      </div>
+      ${chips}
+      <div class="card-bar"><div class="card-bar-fill${doneFill}" style="width:${pct}%"></div></div>
+      <div class="card-meta">
+        <span class="card-pct${donePct}">${pctLabel}</span>
+        ${sBadge}
+        <span class="card-time">${ago(f.read)}</span>
+        ${chevron}
+      </div>`;
+    attachCardPress(card, f.key);
+    libScroll.appendChild(card);
+  });
+}
+
+// Tap = open fic (or toggle selection if in select mode).
+// Long-press = enter select mode and select that card.
+function attachCardPress(el, key) {
+  let timer = null;
+  let longFired = false;
+  const start = e => {
+    if (e.target.closest('.card-icon-btn, .card-chip, a')) return;
+    longFired = false;
+    timer = setTimeout(() => {
+      longFired = true;
+      timer = null;
+      try { navigator.vibrate?.(15); } catch {}
+      enterSelectMode();
+      selSt.picked.add(key);
+      el.classList.add('sel');
+      updateSelectBar();
+    }, 420);
+  };
+  const cancel = () => { if (timer) { clearTimeout(timer); timer = null; } };
+  el.addEventListener('pointerdown', start);
+  el.addEventListener('pointerup',    cancel);
+  el.addEventListener('pointermove',  cancel);
+  el.addEventListener('pointercancel',cancel);
+  el.addEventListener('pointerleave', cancel);
+  el.addEventListener('click', e => {
+    if (longFired) { longFired = false; e.preventDefault(); e.stopPropagation(); return; }
+    // In select mode, any tap on the card toggles selection — chips, more,
+    // and the ao3 link are all consumed by the selection gesture.
+    if (selSt.active) {
+      if (e.target.closest('a')) e.preventDefault();
+      e.stopPropagation();
+      toggleCardSelection(key);
+      return;
+    }
+    const chipX = e.target.closest('.card-chip-x');
+    if (chipX) {
+      const chip = e.target.closest('.card-chip');
+      e.stopPropagation();
+      ficRemoveFromCollection(key, chip.dataset.col);
+      renderCards();
+      return;
+    }
+    const chip = e.target.closest('.card-chip');
+    if (chip) {
+      e.stopPropagation();
+      const colId = chip.dataset.col;
+      if (st.libFilter !== colId) { st.libFilter = colId; renderLib(); }
+      return;
+    }
+    const more = e.target.closest('.card-more');
+    if (more) { e.stopPropagation(); openCardActions(key); return; }
+    if (e.target.closest('a')) return; // ao3 link
+    openFromLib(key);
+  });
+}
+
+function ficAddToCollection(key, colId) {
+  const lib = libGet();
+  const f = lib.find(x => x.key === key);
+  if (!f) return;
+  const set = new Set(f.collections || []);
+  set.add(colId);
+  f.collections = [...set];
+  libSet(lib);
+}
+function ficRemoveFromCollection(key, colId) {
+  const lib = libGet();
+  const f = lib.find(x => x.key === key);
+  if (!f) return;
+  f.collections = (f.collections || []).filter(x => x !== colId);
+  libSet(lib);
+}
+
+$('card-actions-close').addEventListener('click', () => closeSheet('card-actions-sheet'));
+
+// ── Collection editor sheet ─────────────────────────────────────────────────
+let _colEditId = null; // null = creating, else = editing this id
+function openColEditor(id) {
+  _colEditId = id;
+  const existing = id ? colById(id) : null;
+  $('col-edit-title').textContent = existing ? 'Edit collection' : 'New collection';
+  $('col-edit-name').value = existing?.name || '';
+  $('col-edit-delete').style.display = existing ? '' : 'none';
+
+  // Colour swatches
+  const row = $('col-color-row');
+  row.innerHTML = '';
+  const curHex = existing?.hex || COLOR_PRESETS[0].hex;
+  COLOR_PRESETS.forEach(p => {
+    const sw = mk('div', 'col-color-swatch' + (p.hex === curHex ? ' sel' : ''));
+    sw.style.background = p.hex;
+    sw.dataset.hex = p.hex;
+    sw.dataset.rgb = p.rgb;
+    sw.dataset.name = p.name;
+    sw.setAttribute('aria-label', p.name);
+    sw.innerHTML = IC.check;
+    sw.addEventListener('click', () => {
+      row.querySelectorAll('.col-color-swatch').forEach(s => s.classList.remove('sel'));
+      sw.classList.add('sel');
+    });
+    row.appendChild(sw);
+  });
+  openSheet('col-edit-sheet');
+  setTimeout(() => $('col-edit-name').focus(), 50);
+}
+
+$('col-edit-close').addEventListener('click', () => closeSheet('col-edit-sheet'));
+
+$('col-edit-save').addEventListener('click', () => {
+  const name = $('col-edit-name').value.trim();
+  if (!name) { showToast('Give the collection a name.'); return; }
+  const sw = $('col-color-row').querySelector('.col-color-swatch.sel');
+  const hex = sw?.dataset.hex || COLOR_PRESETS[0].hex;
+  const rgb = sw?.dataset.rgb || COLOR_PRESETS[0].rgb;
+  if (_colEditId) {
+    const existing = colById(_colEditId);
+    const next = { ...existing, id: _colEditId, name, hex, rgb };
+    delete next.icon; delete next.glow;
+    colUpsert(next);
+  } else {
+    const id = 'col_' + Math.random().toString(36).slice(2, 9);
+    colUpsert({ id, name, hex, rgb });
+  }
+  closeSheet('col-edit-sheet');
+  renderLib();
+});
+
+$('col-edit-delete').addEventListener('click', () => {
+  if (!_colEditId) return;
+  const c = colById(_colEditId);
+  if (!c) return;
+  if (!confirm(`Delete the "${c.name}" collection? Stories in it stay in your library.`)) return;
+  if (st.libFilter === _colEditId) st.libFilter = 'all';
+  colDelete(_colEditId);
+  closeSheet('col-edit-sheet');
+  renderLib();
+});
+
+// ── Collection picker (for multi-select "Add to…") ──────────────────────────
+let _colPickCallback = null;
+function openColPicker(onPick) {
+  _colPickCallback = onPick;
+  const list = $('col-pick-list');
+  list.innerHTML = '';
+  const cols = colGet();
+  if (!cols.length) {
+    const e = mk('div', 'col-pick-empty');
+    e.textContent = 'No collections yet — create one with the + button next to the tabs first.';
+    list.appendChild(e);
+  } else {
+    cols.forEach(c => {
+      const item = mk('div', 'col-pick-item');
+      item.innerHTML = `
+        <span class="col-pick-dot" style="background:${c.hex}"></span>
+        <span class="col-pick-name">${esc(c.name)}</span>`;
+      item.addEventListener('click', () => {
+        closeSheet('col-pick-sheet');
+        _colPickCallback?.(c.id);
+        _colPickCallback = null;
+      });
+      list.appendChild(item);
+    });
+  }
+  openSheet('col-pick-sheet');
+}
+$('col-pick-close').addEventListener('click', () => closeSheet('col-pick-sheet'));
+
+// ── Multi-select toolbar wiring ─────────────────────────────────────────────
+$('lib-select-cancel').addEventListener('click', exitSelectMode);
+
+$('lib-select-add').addEventListener('click', () => {
+  if (!selSt.picked.size) return;
+  openColPicker(colId => {
+    for (const key of selSt.picked) ficAddToCollection(key, colId);
+    const c = colById(colId);
+    const n = selSt.picked.size;
+    exitSelectMode();
+    renderLib();
+    showToast(`Added ${n} ${n !== 1 ? 'stories' : 'story'} to "${c?.name || 'collection'}"`);
+  });
+});
+
+$('lib-select-remove').addEventListener('click', () => {
+  if (!selSt.picked.size || st.libFilter === 'all') return;
+  const colId = st.libFilter;
+  const c = colById(colId);
+  const n = selSt.picked.size;
+  for (const key of selSt.picked) ficRemoveFromCollection(key, colId);
+  exitSelectMode();
+  renderLib();
+  showToast(`Removed ${n} ${n !== 1 ? 'stories' : 'story'} from "${c?.name || 'collection'}"`);
+});
+
+function openCardActions(key) {
+  const f = libGet().find(f => f.key === key);
+  if (!f) return;
+  $('card-actions-title').textContent = (f.title || 'Untitled').slice(0, 60);
+  const list = $('card-actions-list');
+  list.innerHTML = '';
+  const items = [];
+  items.push({ label: 'Add to collection…', fn: () => openColPicker(colId => {
+    ficAddToCollection(key, colId);
+    const c = colById(colId);
+    renderLib();
+    showToast(`Added to "${c?.name || 'collection'}"`);
+  })});
+  if (f.url) items.push({ label: 'Check for new chapters', fn: () => updateFic(key) });
+  items.push({ label: 'Delete from library', danger: true, fn: async () => {
+    await libDel(key);
+    renderLib();
+    showToast('Deleted');
+  }});
+  items.forEach(it => {
+    const opt = mk('div', 'card-action-opt' + (it.danger ? ' danger' : ''));
+    opt.textContent = it.label;
+    opt.addEventListener('click', () => { closeSheet('card-actions-sheet'); it.fn(); });
+    list.appendChild(opt);
+  });
+  openSheet('card-actions-sheet');
+}
+
+// ── Operation status pill ───────────────────────────────────────────────────
+// Persistent indicator for ops the user starts and walks away from (e.g.
+// "Check for new chapters"). Stays visible until the op completes, then
+// shows the result for ~6s. Stacks below #bg-load-pill if both are showing.
+function showOpPillProgress(msg) {
+  const pill = $('op-pill');
+  pill.innerHTML = `<div class="bg-pill-spinner"></div><span class="bg-pill-text">${esc(msg)}</span>`;
+  pill.classList.add('show');
+  pill.classList.toggle('stacked', $('bg-load-pill').classList.contains('show'));
+}
+
+function showOpPillResult(kind, msg, autoHideMs = 6000) {
+  const pill = $('op-pill');
+  pill.innerHTML = `
+    <span class="op-pill-dot ${kind}"></span>
+    <span class="bg-pill-text">${esc(msg)}</span>
+    <button class="op-pill-close" aria-label="Dismiss">${IC.close}</button>`;
+  pill.querySelector('.op-pill-close').addEventListener('click', hideOpPill);
+  pill.classList.add('show');
+  pill.classList.toggle('stacked', $('bg-load-pill').classList.contains('show'));
+  pill.dataset.token = Math.random().toString(36).slice(2, 7);
+  const tk = pill.dataset.token;
+  if (autoHideMs > 0) {
+    setTimeout(() => { if (pill.dataset.token === tk) hideOpPill(); }, autoHideMs);
+  }
+}
+
+function hideOpPill() {
+  const pill = $('op-pill');
+  pill.classList.remove('show', 'stacked');
+  pill.innerHTML = '';
+  delete pill.dataset.token;
+}
+
+async function updateFic(key) {
+  const f = libGet().find(f => f.key === key);
+  if (!f?.url) { showOpPillResult('error', 'No URL stored — updates only work for AO3 imports.'); return; }
+  const ficTitle = (f.title || 'story').slice(0, 40);
+  showOpPillProgress(`Checking "${ficTitle}" for new chapters…`);
+  try {
+    const r = await fetch('/fetch-fic', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: f.url }),
+    });
+    const fresh = await r.json();
+    if (!r.ok) throw new Error(fresh.error || 'Fetch failed');
+
+    const stored = await libData(key);
+
+    // Fic had no stored content yet — save the whole thing.
+    if (!stored || !stored.chapters?.length) {
+      showOpPillProgress(`Saving ${fresh.chapters.length} chapters…`);
+      await libSaveData(key, fresh);
+      const total = fresh.chapters.reduce((s, c) => s + c.paragraphs.length, 0);
+      libUpsert(key, { title: fresh.title, author: fresh.author, total, idx: 0, status: 'reading' });
+      renderLib();
+      showOpPillResult('success', `Loaded ${fresh.chapters.length} chapter${fresh.chapters.length !== 1 ? 's' : ''} of "${ficTitle}"`);
+      return;
+    }
+
+    // Pick the new chapters. Prefer count-based delta (robust to retitles).
+    // Fall back to title diff when counts match (handles WIPs that haven't
+    // changed length but might have new content under a different label).
+    let newChapters;
+    if (fresh.chapters.length > stored.chapters.length) {
+      newChapters = fresh.chapters.slice(stored.chapters.length);
+    } else {
+      const seen = new Set(stored.chapters.map(c => c.title));
+      newChapters = fresh.chapters.filter(c => !seen.has(c.title));
+    }
+
+    if (!newChapters.length) {
+      showOpPillResult('info', `No new chapters yet for "${ficTitle}".`);
+      return;
+    }
+
+    showOpPillProgress(`Adding ${newChapters.length} new chapter${newChapters.length !== 1 ? 's' : ''}…`);
+    stored.chapters.push(...newChapters);
+    if (fresh.meta) stored.meta = fresh.meta;
+    await libSaveData(key, stored);
+
+    const newTotal = stored.chapters.reduce((s, c) => s + c.paragraphs.length, 0);
+    libUpsert(key, { total: newTotal });
+    renderLib();
+    showOpPillResult('success', `Added ${newChapters.length} new chapter${newChapters.length !== 1 ? 's' : ''} to "${ficTitle}"`);
+  } catch (e) {
+    showOpPillResult('error', 'Update failed: ' + (e.message || 'unknown'), 0);
+  }
+}
+
+$('load-url-btn').addEventListener('click', () => {
+  const url = urlInput.value.trim();
+  if (!url) { showErr('Please enter an AO3 URL.'); return; }
+  if (shouldBgLoad()) {
+    urlInput.value = '';
+    closeSheet('load-sheet');
+    bgLoadFromUrl(url);
+  } else {
+    loadFromUrl(url);
+  }
+});
+
+$('load-raw-btn').addEventListener('click', () => {
+  const raw = rawInput.value.trim();
+  if (!raw) { showErr('Please paste some text.'); return; }
+  closeSheet('load-sheet');
+  const paras = raw.split('\n').map(l=>l.trim()).filter(Boolean);
+  openFic({title:'Pasted Text',author:'Unknown',chapters:[{title:'Full Text',paragraphs:paras}]}, 'txt_'+hash(paras[0]||''), null);
+});
+
+$('epub-input').addEventListener('change', async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  e.target.value = '';
+  closeSheet('load-sheet');
+  if (shouldBgLoad()) { bgLoadFromEpub(file); return; }
+  showLoading(`Reading ${file.name}…`);
+  hideErr(); hideOk();
+  try {
+    const form = new FormData();
+    form.append('file', file);
+    const r = await fetch('/upload-epub', { method: 'POST', body: form });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || 'Parse failed');
+    const key = 'epub_' + hash(file.name + file.size);
+    openFic(data, key, data.meta?.ao3url || null);
+  } catch(e) {
+    showLoadError(e.message || 'Could not read EPUB.');
+  }
+});
+
+async function loadFromUrl(url) {
+  closeSheet('load-sheet');
+  showLoading('Fetching story… (multi-chapter works may take a moment)');
+  hideErr(); hideOk();
+  try {
+    const r = await fetch('/fetch-fic', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})});
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || 'Server error');
+    openFic(data, ficKey(url), url);
+  } catch(e) { showLoadError(e.message || 'Failed to load story.'); }
+}
+
+function openFic(data, key, url) {
+  const paras = [];
+  data.chapters.forEach(ch => ch.paragraphs.forEach(t => paras.push({text:t, ch:ch.title})));
+  const saved = libGet().find(f => f.key === key);
+  st.ficKey  = key; st.ficUrl = url; st.ficMeta = data.meta || null;
+  st.paras   = paras; st.idx = saved?.idx || 0;
+  st.playing = false; st.chAnnouncing = false;
+  clearCache(); buildChapters();
+  libUpsert(key, {title:data.title, author:data.author, url:url||null, total:paras.length, idx:st.idx, status:'reading'});
+  libSaveData(key, data);
+  buildReader(data); hideLoading(); goReader();
+}
+
+async function openFromLib(key) {
+  const meta = libGet().find(f => f.key === key);
+  const data = await libData(key);
+  if (meta?.status === 'planned' && (!data || !data.chapters?.length)) {
+    if (meta.url) { loadFromUrl(meta.url); return; }
+    showErr('No URL saved.'); return;
+  }
+  if (!data) { showErr('Data missing — please reload the story.'); return; }
+  const paras = [];
+  data.chapters.forEach(ch => ch.paragraphs.forEach(t => paras.push({text:t, ch:ch.title})));
+  st.ficKey  = key; st.ficUrl = meta?.url || null; st.ficMeta = data.meta || null;
+  st.paras   = paras; st.idx = meta?.idx || 0;
+  st.playing = false; st.chAnnouncing = false;
+  clearCache(); buildChapters();
+  libUpsert(key, {status:'reading', idx:st.idx, total:paras.length});
+  buildReader(data); goReader();
+}
+
+function buildChapters() {
+  st.chapters = [];
+  let cur = null;
+  st.paras.forEach((p, i) => {
+    if (p.ch !== cur) {
+      if (cur !== null) st.chapters[st.chapters.length-1].end = i-1;
+      st.chapters.push({title:p.ch, start:i, end:st.paras.length-1});
+      cur = p.ch;
+    }
+  });
+}
+
+function buildReader(data) {
+  readerTitle.textContent = data.title;
+  readerContent.innerHTML = '';
+  readerSearchBar?.classList.remove('show');
+  $('reader-search-btn')?.classList.remove('lit');
+  closeReaderSearch?.();
+  const bmSet = bookmarkSet(st.ficKey);
+  const frag = document.createDocumentFragment();
+  let lastCh = null;
+  st.paras.forEach((p, i) => {
+    if (p.ch !== lastCh) {
+      const div = document.createElement('div');
+      div.className = 'ch-divider'; div.dataset.ch = p.ch;
+      div.innerHTML = `<div class="ch-divider-line"></div><div class="ch-divider-pill">${esc(p.ch)}</div><div class="ch-divider-line"></div>`;
+      div.addEventListener('click', () => jumpToChapter(p.ch));
+      frag.appendChild(div);
+      lastCh = p.ch;
+    }
+    const d = document.createElement('div');
+    d.className = 'para' + (bmSet.has(i) ? ' bm' : '');
+    d.dataset.i = i; d.textContent = p.text;
+    frag.appendChild(d);
+  });
+  _activeParaEl = null;
+  readerContent.appendChild(frag);
+}
+
+// Tap a paragraph = play it. Long-press (550ms) = toggle its bookmark.
+// One delegated listener set on the container instead of six per paragraph —
+// on a long fic that's ~3 listeners total instead of 6 x (paragraph count).
+// A touch scroll fires pointercancel, which aborts the long-press timer; a
+// finger drag is caught by the movement threshold on pointerup so it doesn't
+// register as a tap.
+let _pressTimer = null, _pressIdx = -1, _pressX = 0, _pressY = 0, _longFired = false;
+function _cancelPress() { if (_pressTimer) { clearTimeout(_pressTimer); _pressTimer = null; } }
+
+readerContent.addEventListener('pointerdown', e => {
+  const el = e.target.closest('.para');
+  if (!el || !readerContent.contains(el)) { _pressIdx = -1; return; }
+  _pressIdx = +el.dataset.i;
+  _pressX = e.clientX; _pressY = e.clientY;
+  _longFired = false;
+  _cancelPress();
+  _pressTimer = setTimeout(() => {
+    _longFired = true; _pressTimer = null;
+    toggleBookmark(_pressIdx);
+    try { navigator.vibrate?.(15); } catch {}
+  }, 550);
+});
+readerContent.addEventListener('pointercancel', () => { _cancelPress(); _pressIdx = -1; });
+readerContent.addEventListener('pointerup', e => {
+  const moved = Math.abs(e.clientX - _pressX) > 10 || Math.abs(e.clientY - _pressY) > 10;
+  _cancelPress();
+  if (_longFired) { _longFired = false; _pressIdx = -1; return; } // bookmark already toggled
+  if (_pressIdx < 0 || moved) { _pressIdx = -1; return; }         // was a scroll/drag, not a tap
+  const i = _pressIdx; _pressIdx = -1;
+  tapPara(i);
+});
+
+function bookmarkSet(key) {
+  const f = libGet().find(f => f.key === key);
+  return new Set((f?.bookmarks || []).map(b => b.idx));
+}
+
+function toggleBookmark(idx) {
+  if (!st.ficKey) return;
+  const lib = libGet();
+  const i = lib.findIndex(f => f.key === st.ficKey);
+  if (i < 0) return;
+  const f = lib[i];
+  const bms = Array.isArray(f.bookmarks) ? f.bookmarks.slice() : [];
+  const at = bms.findIndex(b => b.idx === idx);
+  let added;
+  if (at >= 0) { bms.splice(at, 1); added = false; }
+  else {
+    const snippet = (st.paras[idx]?.text || '').slice(0, 80);
+    bms.push({ idx, label: snippet, ts: Date.now() });
+    bms.sort((a, b) => a.idx - b.idx);
+    added = true;
+  }
+  f.bookmarks = bms;
+  lib[i] = f;
+  libSet(lib);
+  const el = document.querySelector(`.para[data-i="${idx}"]`);
+  if (el) el.classList.toggle('bm', added);
+  showToast(added ? 'Bookmarked' : 'Bookmark removed');
+}
+
+function bookmarkCurrent() {
+  if (!st.ficKey || !st.paras.length) return;
+  toggleBookmark(st.idx);
+}
+
+function jumpToBookmark(idx) {
+  if (idx < 0 || idx >= st.paras.length) return;
+  st.chAnnouncing = false; audioMain.pause();
+  const was = st.playing;
+  st.idx = idx; st.playing = was;
+  savePos(); updateUI(); scrollToCurrent(true);
+  if (st.playing) playNow();
+  prefetch(); closeSheet('story-sheet');
+}
+
+function jumpToChapter(title) {
+  const ch = st.chapters.find(c => c.title === title);
+  if (!ch) return;
+  st.chAnnouncing = false; audioMain.pause();
+  const was = st.playing;
+  st.idx = ch.start; st.playing = was;
+  savePos(); updateUI(); scrollToCurrent(true);
+  if (st.playing) playNow();
+  prefetch(); closeSheet('story-sheet');
+}
+
+function goReader() {
+  screenLib.classList.remove('active');
+  screenReader.classList.add('active');
+  player.classList.add('show');
+  fab.classList.add('hidden');
+  updateUI();
+  requestAnimationFrame(() => requestAnimationFrame(() => { scrollToCurrent(false); prefetch(); }));
+}
+
+function goLib() {
+  audioMain.pause(); st.playing = false; st.chAnnouncing = false;
+  clearSleepTimer(); flushPos();
+  readerSearchBar?.classList.remove('show');
+  $('reader-search-btn')?.classList.remove('lit');
+  closeReaderSearch?.();
+  screenReader.classList.remove('active');
+  screenLib.classList.add('active');
+  player.classList.remove('show');
+  fab.classList.remove('hidden');
+  renderLib();
+}
+
+$('back-btn').addEventListener('click', goLib);
+
+playBtn.addEventListener('click', togglePlay);
+prevBtn.addEventListener('click', () => skip(st.idx - 1));
+nextBtn.addEventListener('click', () => skip(st.idx + 1));
+
+function togglePlay() {
+  if (!st.paras.length) return;
+  if (st.playing) { audioMain.pause(); st.playing=false; st.chAnnouncing=false; updateUI(); flushPos(); }
+  else { st.playing=true; updateUI(); playNow(); }
+}
+
+function skip(i) {
+  st.chAnnouncing = false;
+  if (i < 0 || i >= st.paras.length) return;
+  audioMain.pause(); st.idx=i; savePos(); updateUI(); scrollToCurrent(true);
+  if (st.playing) playNow(); prefetch();
+}
+
+function tapPara(i) {
+  st.chAnnouncing = false; audioMain.pause();
+  if (i === st.idx) { st.playing = !st.playing; }
+  else { const was=st.playing; st.idx=i; st.playing=was; savePos(); }
+  updateUI(); scrollToCurrent(true);
+  if (st.playing) playNow(); prefetch();
+}
+
+function onEnded(e) {
+  if (e.currentTarget !== audioMain) return;   // ignore events from the idle buffer
+  if (!st.playing) return;
+  if (st.chAnnouncing) {
+    st.chAnnouncing = false;
+    savePos(); updateUI(); scrollToCurrent(true);
+    playNow(); prefetch(); return;
+  }
+  const next = st.idx + 1;
+  if (next >= st.paras.length) { st.playing=false; updateUI(); markFinished(); return; }
+  const crossed = st.paras[next].ch !== st.paras[st.idx].ch;
+  const newTitle = st.paras[next].ch;
+  st.idx = next; savePos();
+  if (crossed) {
+    st.chAnnouncing = true;
+    updateUI(); scrollToCurrent(true);
+    announceChapter(newTitle);
+  } else {
+    updateUI(); scrollToCurrent(true);
+    advanceToNext(); prefetch();
+  }
+}
+
+function onTimeUpdate(e) {
+  if (e.currentTarget !== audioMain) return;
+  if (audioMain.duration) pFill.style.width = (audioMain.currentTime/audioMain.duration*100)+'%';
+}
+
+[audioMain, audioBuf].forEach(a => {
+  a.addEventListener('ended', onEnded);
+  a.addEventListener('timeupdate', onTimeUpdate);
+});
+
+// Same-chapter auto-advance: if the next clip is already decoded in the buffer,
+// swap to it instantly; otherwise fall back to the normal load path.
+function advanceToNext() {
+  if (_bufIdx === st.idx && audioBuf.src) swapToBuf();
+  else playNow();
+}
+
+function swapToBuf() {
+  if (mmSt.playing) mmStopForTTS();
+  const old = audioMain;
+  audioMain = audioBuf;
+  audioBuf  = old;
+  audioBuf.pause();
+  _bufIdx = -1;
+  audioMain.playbackRate = st.speed;
+  audioMain.play().catch(()=>{});
+  primeBuf(st.idx + 1);
+}
+
+// Decode the clip for paragraph i into the idle buffer element ahead of time.
+async function primeBuf(i) {
+  _bufIdx = -1;
+  if (i < 0 || i >= st.paras.length) return;
+  const url = st.cache[i] || await fetchTTS(i);
+  if (!url || st.idx + 1 !== i || st.chAnnouncing) return;  // user moved on; this buffer is stale
+  audioBuf.src = url;
+  audioBuf.playbackRate = st.speed;
+  try { audioBuf.load(); } catch {}
+  _bufIdx = i;
+}
+
+async function playNow() {
+  if (mmSt.playing) mmStopForTTS();
+  const i = st.idx;
+  let url = st.cache[i] || await getAudio(i);
+  if (!url || st.idx !== i || st.chAnnouncing) return;
+  audioMain.src=url; audioMain.playbackRate=st.speed;
+  try { await audioMain.play(); } catch {}
+  primeBuf(i + 1);
+}
+
+function formatAnnouncement(chIdx, chTitle) {
+  const num = chIdx + 1;
+  const stripped = chTitle.replace(/^\d+\.\s*/, '').trim();
+  if (/^chapter\s+\d/i.test(stripped)) return stripped + '.';
+  return stripped ? `Chapter ${num}. ${stripped}.` : `Chapter ${num}.`;
+}
+
+async function announceChapter(title) {
+  const chIdx = st.chapters.findIndex(c => c.title === title);
+  const text  = formatAnnouncement(chIdx, title);
+  try {
+    const r = await fetch('/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text, voice:st.voice})});
+    if (!r.ok || !st.playing || !st.chAnnouncing) { st.chAnnouncing=false; return; }
+    const url = URL.createObjectURL(await r.blob());
+    if (!st.playing || !st.chAnnouncing) { URL.revokeObjectURL(url); st.chAnnouncing=false; return; }
+    // Revoke the previous announcement URL so blob URLs don't accumulate across chapter transitions
+    if (st.announceUrl) { try { URL.revokeObjectURL(st.announceUrl); } catch {} }
+    st.announceUrl = url;
+    audioMain.src=url; audioMain.playbackRate=st.speed;
+    await audioMain.play();
+  } catch { st.chAnnouncing=false; if(st.playing){updateUI();scrollToCurrent(true);playNow();} }
+}
+
+async function getAudio(i) {
+  if (st.cache[i]) return st.cache[i];
+  if (st.fetching.has(i)) { for(let n=0;n<50;n++){await sleep(200);if(st.cache[i])return st.cache[i];} }
+  return fetchTTS(i);
+}
+
+async function fetchTTS(i, voice) {
+  voice = voice || st.voice;
+  if (voice===st.voice && st.cache[i]) return st.cache[i];
+  if (i<0||i>=st.paras.length||st.fetching.has(i)) return null;
+  st.fetching.add(i);
+  try {
+    const r = await fetch('/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:st.paras[i].text,voice})});
+    if (!r.ok) throw new Error();
+    const url = URL.createObjectURL(await r.blob());
+    if (voice===st.voice) st.cache[i]=url;
+    return url;
+  } catch { return null; }
+  finally { st.fetching.delete(i); }
+}
+
+function prefetch() {
+  [1,2].forEach(off=>{const i=st.idx+off;if(i<st.paras.length&&!st.cache[i]&&!st.fetching.has(i))fetchTTS(i);});
+}
+function clearCache() {
+  Object.values(st.cache).forEach(u=>{try{URL.revokeObjectURL(u);}catch{}});
+  st.cache={}; st.fetching.clear();
+  _bufIdx = -1;   // buffered clip's blob URL was just revoked; don't swap to it
+  if (st.announceUrl) { try { URL.revokeObjectURL(st.announceUrl); } catch {} st.announceUrl = null; }
+}
+
+let _activeParaEl = null;
+function updateUI() {
+  playBtn.innerHTML = st.playing ? IC.pause : IC.play;
+  const total = st.paras.length;
+  pCount.textContent = `${st.idx+1} / ${total}`;
+  pFill.style.width  = total ? (st.idx/total*100)+'%' : '0%';
+  const p = st.paras[st.idx];
+  readerSub.textContent = p?.ch || '';
+  // Only touch the two nodes that change, not every paragraph in the document.
+  if (_activeParaEl && +_activeParaEl.dataset.i === st.idx) return;
+  if (_activeParaEl) _activeParaEl.classList.remove('active');
+  const el = readerContent.querySelector(`.para[data-i="${st.idx}"]`);
+  if (el) el.classList.add('active');
+  _activeParaEl = el;
+}
+
+function scrollToCurrent(smooth) {
+  const el = document.querySelector(`.para[data-i="${st.idx}"]`);
+  if (el) el.scrollIntoView({behavior:smooth?'smooth':'instant',block:'center'});
+}
+
+// Writing the whole library to localStorage on every paragraph stalls the main
+// thread on long fics. Coalesce rapid position changes into one write every few
+// seconds; flushPos() forces an immediate write at moments that matter (pause,
+// leaving the reader, closing the tab) so the saved position is never stale.
+let _savePosTimer = null, _savePosPending = false;
+function savePos() {
+  if (!st.ficKey) return;
+  _savePosPending = true;
+  if (_savePosTimer) return;
+  _savePosTimer = setTimeout(flushPos, 4000);
+}
+function flushPos() {
+  if (_savePosTimer) { clearTimeout(_savePosTimer); _savePosTimer = null; }
+  if (!_savePosPending || !st.ficKey) { _savePosPending = false; return; }
+  _savePosPending = false;
+  libUpsert(st.ficKey, {idx:st.idx, total:st.paras.length});
+}
+window.addEventListener('pagehide', flushPos);
+document.addEventListener('visibilitychange', () => { if (document.hidden) flushPos(); });
+
+function markFinished() {
+  if (!st.ficKey) return;
+  libUpsert(st.ficKey, {idx:st.paras.length-1, total:st.paras.length, status:'finished'});
+  const meta = libGet().find(f=>f.key===st.ficKey);
+  const kudosUrl = meta?.url || st.ficMeta?.ao3url || null;
+  if (kudosUrl) {
+    finishToast.textContent = 'Last chapter. Go leave the author some kudos!';
+    finishToast.style.cursor = 'pointer';
+    finishToast.onclick = () => window.open(kudosUrl, '_blank', 'noopener');
+  } else {
+    finishToast.textContent = 'Last chapter. That was a good one!';
+    finishToast.style.cursor = 'default';
+    finishToast.onclick = null;
+  }
+  finishToast.classList.add('show');
+  setTimeout(() => finishToast.classList.remove('show'), 6000);
+}
+
+voiceBtn.addEventListener('click', async () => {
+  voiceBtn.classList.add('on'); openSheet('voice-sheet');
+  if (!st.voices.length) {
+    try { const r=await fetch('/voices');const v=await r.json();if(Array.isArray(v))st.voices=v; } catch {}
+  }
+  renderVoices();
+});
+$('voice-close').addEventListener('click', () => { voiceBtn.classList.remove('on'); closeSheet('voice-sheet'); });
+
+function parseVoice(n) {
+  const p=n.split('-'); const region=p[1]||'';
+  const name=p.slice(2).join('').replace('Neural','').replace('Multilingual','')||n;
+  return {region,name};
+}
+
+const LOCALE_LABEL = {'en-US':'United States','en-GB':'United Kingdom','en-CA':'Canada','en-AU':'Australia'};
+const LOCALE_ORDER = {'en-US':1,'en-GB':2,'en-CA':3,'en-AU':4};
+
+function sortVoices(voices) {
+  return [...voices].sort((a,b) => {
+    const gA = a.gender==='Female'?0:1, gB = b.gender==='Female'?0:1;
+    if (gA!==gB) return gA-gB;
+    const lA=LOCALE_ORDER[a.locale]??99, lB=LOCALE_ORDER[b.locale]??99;
+    if (lA!==lB) return lA-lB;
+    if (a.locale!==b.locale) return a.locale.localeCompare(b.locale);
+    return parseVoice(a.name).name.localeCompare(parseVoice(b.name).name);
+  });
+}
+
+function renderVoices() {
+  voiceList.innerHTML = '';
+  const sorted = sortVoices(st.voices);
+  let lastGender = null, lastLocale = null;
+  sorted.forEach(v => {
+    const {region,name} = parseVoice(v.name);
+    const sel = v.name === st.voice;
+    if (v.gender !== lastGender) {
+      const hd = mk('div','voice-gender-hd');
+      hd.textContent = v.gender === 'Female' ? 'Female' : 'Male';
+      voiceList.appendChild(hd);
+      lastGender = v.gender;
+      lastLocale = null;
+    }
+    if (v.locale !== lastLocale) {
+      const lhd = mk('div','voice-locale-hd');
+      lhd.textContent = LOCALE_LABEL[v.locale] || v.locale;
+      voiceList.appendChild(lhd);
+      lastLocale = v.locale;
+    }
+    const item = mk('div','voice-item'+(sel?' sel':''));
+    item.innerHTML=`<div class="v-radio"><div class="v-dot"></div></div>
+      <div class="v-info"><div class="v-name">${esc(name)}</div></div>
+      <div class="v-badge">${esc(region)}</div>
+      <button class="v-preview" data-v="${esc(v.name)}" aria-label="Preview ${esc(name)}">${IC.speaker}</button>`;
+    item.addEventListener('click',e=>{if(e.target.closest('.v-preview'))return;selectVoice(v.name);});
+    item.querySelector('.v-preview').addEventListener('click',e=>{e.stopPropagation();previewVoice(v.name,e.currentTarget);});
+    voiceList.appendChild(item);
+  });
+}
+
+function selectVoice(name) {
+  st.voice=name; localStorage.setItem('fr_voice',name);
+  clearCache(); renderVoices();
+  voiceBtn.classList.remove('on'); closeSheet('voice-sheet');
+  if(st.playing){audioMain.pause();playNow();} prefetch();
+}
+
+async function previewVoice(name,btn) {
+  if(btn.classList.contains('on')){audioPreview.pause();btn.classList.remove('on');btn.innerHTML=IC.speaker;return;}
+  document.querySelectorAll('.v-preview.on').forEach(b=>{b.classList.remove('on');b.innerHTML=IC.speaker;});
+  btn.classList.add('on');
+  btn.innerHTML='<div class="spinner" style="width:12px;height:12px;border-width:1.5px"></div>';
+  try {
+    const r=await fetch('/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:PREVIEW_TXT,voice:name})});
+    if(!r.ok)throw new Error();
+    if(st.previewUrl)URL.revokeObjectURL(st.previewUrl);
+    st.previewUrl=URL.createObjectURL(await r.blob());
+    audioPreview.src=st.previewUrl; btn.innerHTML=IC.speaker;
+    await audioPreview.play(); audioPreview.onended=()=>btn.classList.remove('on');
+  } catch { btn.classList.remove('on'); btn.innerHTML=IC.speaker; }
+}
+
+speedBtn.addEventListener('click',()=>{renderSpeeds();openSheet('speed-sheet');});
+$('speed-close').addEventListener('click',()=>closeSheet('speed-sheet'));
+
+function renderSpeeds() {
+  speedOpts.innerHTML='';
+  SPEEDS.forEach(s=>{
+    const sel=s===st.speed; const opt=document.createElement('div');
+    opt.className='speed-opt'+(sel?' sel':'');
+    opt.innerHTML=`${s}x<span class="opt-check">${IC.check}</span>`;
+    opt.addEventListener('click',()=>{st.speed=s;localStorage.setItem('fr_speed',s);audioMain.playbackRate=s;audioBuf.playbackRate=s;speedBtn.textContent=s+'x';closeSheet('speed-sheet');});
+    speedOpts.appendChild(opt);
+  });
+}
+
+$('story-btn').addEventListener('click',()=>{renderStory();openSheet('story-sheet');});
+$('story-close').addEventListener('click',()=>closeSheet('story-sheet'));
+
+// ── In-fic search ────────────────────────────────────────────────────────────
+const readerSearchBar   = $('reader-search-bar');
+const readerSearchInput = $('reader-search-input');
+const readerSearchCount = $('reader-search-count');
+
+$('reader-search-btn').addEventListener('click', () => {
+  const showing = readerSearchBar.classList.toggle('show');
+  $('reader-search-btn').classList.toggle('lit', showing);
+  if (showing) { readerSearchInput.focus(); }
+  else { closeReaderSearch(); }
+});
+$('reader-search-close').addEventListener('click', () => {
+  readerSearchBar.classList.remove('show');
+  $('reader-search-btn').classList.remove('lit');
+  closeReaderSearch();
+});
+$('reader-search-prev').addEventListener('click', () => stepSearchHit(-1));
+$('reader-search-next').addEventListener('click', () => stepSearchHit(+1));
+
+let _searchDebounce = null;
+readerSearchInput.addEventListener('input', e => {
+  const v = e.target.value;
+  if (_searchDebounce) clearTimeout(_searchDebounce);
+  _searchDebounce = setTimeout(() => runFicSearch(v), 120);
+});
+readerSearchInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); stepSearchHit(e.shiftKey ? -1 : +1); }
+  else if (e.key === 'Escape') { e.preventDefault(); $('reader-search-close').click(); }
+});
+
+function runFicSearch(q) {
+  st.searchQuery = (q || '').trim();
+  if (!st.searchQuery) {
+    st.searchHits = []; st.searchCur = -1;
+    applyHitClasses(); updateSearchCount();
+    return;
+  }
+  const ql = st.searchQuery.toLowerCase();
+  st.searchHits = [];
+  for (let i = 0; i < st.paras.length; i++) {
+    if (st.paras[i].text.toLowerCase().includes(ql)) st.searchHits.push(i);
+  }
+  st.searchCur = st.searchHits.length ? 0 : -1;
+  applyHitClasses();
+  updateSearchCount();
+  if (st.searchCur >= 0) scrollToHit(st.searchHits[0]);
+}
+
+function stepSearchHit(dir) {
+  if (!st.searchHits.length) return;
+  st.searchCur = (st.searchCur + dir + st.searchHits.length) % st.searchHits.length;
+  applyHitClasses();
+  updateSearchCount();
+  scrollToHit(st.searchHits[st.searchCur]);
+}
+
+function applyHitClasses() {
+  const hitSet = new Set(st.searchHits);
+  const curIdx = st.searchHits[st.searchCur];
+  document.querySelectorAll('.para').forEach(el => {
+    const i = +el.dataset.i;
+    el.classList.toggle('hit',     hitSet.has(i));
+    el.classList.toggle('hit-cur', i === curIdx);
+  });
+}
+
+function updateSearchCount() {
+  if (!st.searchQuery) { readerSearchCount.textContent = ''; return; }
+  readerSearchCount.textContent = st.searchHits.length
+    ? `${st.searchCur + 1}/${st.searchHits.length}`
+    : '0/0';
+}
+
+function scrollToHit(idx) {
+  const el = document.querySelector(`.para[data-i="${idx}"]`);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function closeReaderSearch() {
+  st.searchQuery = ''; st.searchHits = []; st.searchCur = -1;
+  readerSearchInput.value = '';
+  applyHitClasses(); updateSearchCount();
+}
+
+// ── Background fic loading ──────────────────────────────────────────────────
+// When a fic is already open in the reader, fetching a new one happens in the
+// background so the user keeps listening. A pill at the top shows progress
+// and, once loaded, lets them switch to it or save it without interruption.
+function shouldBgLoad() {
+  // Any time the library has fics, a new load runs in the background so the
+  // user can keep browsing / opening existing fics while it fetches. The only
+  // foreground case is a first-time load into an empty library.
+  return libGet().length > 0;
+}
+
+function showBgPillLoading(msg) {
+  const pill = $('bg-load-pill');
+  pill.innerHTML = `<div class="bg-pill-spinner"></div><span class="bg-pill-text">${esc(msg)}</span>`;
+  pill.classList.add('show');
+}
+
+function showBgPillReady(title) {
+  const pill = $('bg-load-pill');
+  const safe = esc((title || 'Story').slice(0, 40));
+  pill.innerHTML = `
+    <span class="bg-pill-text">"${safe}" added to library</span>
+    <button class="bg-pill-btn" id="bg-pill-open">Open</button>
+    <button class="bg-pill-close" id="bg-pill-close" aria-label="Dismiss">${IC.close}</button>`;
+  pill.classList.add('show');
+  $('bg-pill-open').addEventListener('click', acceptBgLoad);
+  $('bg-pill-close').addEventListener('click', dismissBgLoad);
+}
+
+function hideBgPill() {
+  $('bg-load-pill').classList.remove('show');
+  $('bg-load-pill').innerHTML = '';
+}
+
+function dismissBgLoad() {
+  st.bgLoad = null;
+  hideBgPill();
+}
+
+async function bgLoadFromUrl(url) {
+  const id = Math.random().toString(36).slice(2, 9);
+  st.bgLoad = { id, kind: 'url', url, status: 'fetching' };
+  showBgPillLoading('Fetching story…');
+  try {
+    const r = await fetch('/fetch-fic', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url }),
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || 'Server error');
+    if (!st.bgLoad || st.bgLoad.id !== id) return; // cancelled / superseded
+
+    // Save into the library immediately so the user can dismiss the pill
+    // without losing the fetched fic.
+    const key   = ficKey(url);
+    const total = data.chapters.reduce((s, c) => s + c.paragraphs.length, 0);
+    libUpsert(key, { title: data.title, author: data.author, url, total, idx: 0, status: 'reading' });
+    await libSaveData(key, data);
+    renderLib();
+
+    if (!st.bgLoad || st.bgLoad.id !== id) return;
+    st.bgLoad = { id, kind: 'url', url, status: 'done', data, key };
+    showBgPillReady(data.title);
+  } catch (e) {
+    if (!st.bgLoad || st.bgLoad.id !== id) return;
+    st.bgLoad = null;
+    hideBgPill();
+    showToast('Load failed: ' + (e.message || 'unknown'));
+  }
+}
+
+async function bgLoadFromEpub(file) {
+  const id = Math.random().toString(36).slice(2, 9);
+  st.bgLoad = { id, kind: 'epub', status: 'fetching' };
+  showBgPillLoading(`Reading ${file.name}…`);
+  try {
+    const form = new FormData();
+    form.append('file', file);
+    const r = await fetch('/upload-epub', { method: 'POST', body: form });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || 'Parse failed');
+    if (!st.bgLoad || st.bgLoad.id !== id) return;
+
+    const key   = 'epub_' + hash(file.name + file.size);
+    const url   = data.meta?.ao3url || null;
+    const total = data.chapters.reduce((s, c) => s + c.paragraphs.length, 0);
+    libUpsert(key, { title: data.title, author: data.author, url, total, idx: 0, status: 'reading' });
+    await libSaveData(key, data);
+    renderLib();
+
+    if (!st.bgLoad || st.bgLoad.id !== id) return;
+    st.bgLoad = { id, kind: 'epub', status: 'done', data, key, url };
+    showBgPillReady(data.title);
+  } catch (e) {
+    if (!st.bgLoad || st.bgLoad.id !== id) return;
+    st.bgLoad = null;
+    hideBgPill();
+    showToast('EPUB failed: ' + (e.message || 'unknown'));
+  }
+}
+
+function acceptBgLoad() {
+  if (!st.bgLoad || st.bgLoad.status !== 'done') return;
+  const { data, key, url } = st.bgLoad;
+  st.bgLoad = null;
+  hideBgPill();
+  openFic(data, key, url || null);
+}
+
+async function renderStory() {
+  storyScroll.innerHTML = '';
+  const m   = st.ficMeta || {};
+  const meta = libGet().find(f=>f.key===st.ficKey) || {};
+  const data = await libData(st.ficKey);
+  const combined = { ...m, ...(data?.meta||{}) };
+  if (combined.summary) {
+    const sec = mk('div','story-section');
+    sec.innerHTML = `<div class="story-section-label">Summary</div>
+      <div class="story-summary collapsed" id="ss-txt">${esc(combined.summary)}</div>
+      <button class="story-expand" id="ss-exp">Show more</button>`;
+    sec.querySelector('#ss-exp').addEventListener('click', function() {
+      const t = sec.querySelector('#ss-txt');
+      const collapsed = t.classList.toggle('collapsed');
+      this.textContent = collapsed ? 'Show more' : 'Show less';
+    });
+    storyScroll.appendChild(sec);
+  }
+  const tagSecs = [
+    ['Rating',      combined.ratingTags,       'tp-rating',  99],
+    ['Fandom',      combined.fandomTags,        'tp-fandom',  10],
+    ['Ships',       combined.relationshipTags,  'tp-ship',    10],
+    ['Characters',  combined.characterTags,     'tp-char',    15],
+    ['Tags',        combined.freeformTags,      'tp-tag',     20],
+  ];
+  tagSecs.forEach(([label, tags, cls, max]) => {
+    if (!tags?.length) return;
+    const sec = mk('div','story-section');
+    sec.innerHTML = `<div class="story-section-label">${esc(label)}</div><div class="tag-group"></div>`;
+    const group = sec.querySelector('.tag-group');
+    tags.slice(0, max).forEach(t => {
+      const pill = mk('span', `tag-pill ${cls}`);
+      pill.textContent = t; group.appendChild(pill);
+    });
+    if (tags.length > max) {
+      const more = mk('span','tag-pill tp-more');
+      more.textContent = `+${tags.length-max} more`; group.appendChild(more);
+    }
+    storyScroll.appendChild(sec);
+  });
+  const stats = [];
+  if (combined.wordCount)   stats.push(['Words', combined.wordCount]);
+  if (combined.chapterStat) stats.push(['Chapters', combined.chapterStat]);
+  if (combined.language)    stats.push(['Language', combined.language]);
+  if (combined.status)      stats.push(['Status', combined.status]);
+  if (stats.length) {
+    const sec = mk('div','story-section');
+    sec.innerHTML = `<div class="story-section-label">Details</div><div class="story-stats"></div>`;
+    const row = sec.querySelector('.story-stats');
+    stats.forEach(([label,val])=>{
+      const item = mk('div','stat-item');
+      item.innerHTML=`<div class="stat-val">${esc(val)}</div><div class="stat-label">${esc(label)}</div>`;
+      row.appendChild(item);
+    });
+    storyScroll.appendChild(sec);
+  }
+  const ao3href = meta.url || combined.ao3url || null;
+  if (ao3href) {
+    const link = document.createElement('a');
+    link.href = ao3href; link.target = '_blank'; link.rel = 'noopener';
+    link.className = 'ao3-link';
+    link.innerHTML = `${IC.link}Open on AO3`;
+    storyScroll.appendChild(link);
+  }
+  const bms = (libGet().find(f => f.key === st.ficKey) || {}).bookmarks || [];
+  if (bms.length) {
+    const div = mk('div'); div.className='section-divider'; storyScroll.appendChild(div);
+    const label = mk('div','story-section-label'); label.textContent=`Bookmarks (${bms.length})`; storyScroll.appendChild(label);
+    bms.forEach(b => {
+      const chTitle = st.paras[b.idx]?.ch || '';
+      const item = mk('div', 'bookmark-item');
+      item.innerHTML = `
+        <div class="bm-mark">${IC.bookmark}</div>
+        <div class="bm-text" data-i="${b.idx}">
+          <div class="bm-snippet">${esc(b.label || st.paras[b.idx]?.text?.slice(0,80) || '')}</div>
+          <div class="bm-loc">${esc(chTitle)} · ¶ ${b.idx + 1}</div>
+        </div>
+        <button class="bm-del" data-i="${b.idx}" aria-label="Remove bookmark">${IC.close}</button>`;
+      item.querySelector('.bm-text').addEventListener('click', () => jumpToBookmark(b.idx));
+      item.querySelector('.bm-del').addEventListener('click', e => {
+        e.stopPropagation();
+        toggleBookmark(b.idx);
+        renderStory();
+      });
+      storyScroll.appendChild(item);
+    });
+  }
+  if (st.chapters.length > 1) {
+    const div = mk('div'); div.className='section-divider'; storyScroll.appendChild(div);
+    const label = mk('div','story-section-label'); label.textContent='Chapters'; storyScroll.appendChild(label);
+    const curCh = st.paras[st.idx]?.ch;
+    st.chapters.forEach((ch,n) => {
+      const isCur = ch.title === curCh;
+      const item = mk('div','toc-item'+(isCur?' cur':''));
+      const cnt  = ch.end - ch.start + 1;
+      item.innerHTML=`<div class="toc-num">${n+1}</div>
+        <div class="toc-name">${esc(ch.title)}</div>
+        <div class="toc-dot"></div>
+        <div class="toc-paras">${cnt}p</div>`;
+      item.addEventListener('click',()=>jumpToChapter(ch.title));
+      storyScroll.appendChild(item);
+    });
+    setTimeout(()=>{
+      const cur=storyScroll.querySelector('.toc-item.cur');
+      if(cur)cur.scrollIntoView({block:'center'});
+    },120);
+  }
+}
+
+function mk(tag, cls) {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  return el;
+}
+
+$('settings-btn').addEventListener('click', () => { renderThemePicker(); openSheet('settings-sheet'); });
+$('settings-close').addEventListener('click', () => closeSheet('settings-sheet'));
+
+// ── Custom header image / GIF ───────────────────────────────────────────────
+// Default is the CSS gradient backdrop (img hidden). A user-picked image/GIF is
+// stored as a Blob in IndexedDB (handles large GIFs without the localStorage
+// cap) and applied on every load. "Reset to default" drops the stored Blob.
+const HEADER_KEY = '__header_img__';
+const heroImg    = $('lib-hero-img');
+let   _heroUrl   = null;   // object URL of the current custom image, for cleanup
+
+async function applyHeaderImage() {
+  try {
+    const blob = await ficDBGet(HEADER_KEY);
+    if (blob instanceof Blob) {
+      if (_heroUrl) { try { URL.revokeObjectURL(_heroUrl); } catch {} }
+      _heroUrl = URL.createObjectURL(blob);
+      heroImg.src = _heroUrl;
+      heroImg.hidden = false;
+    }
+  } catch { /* keep default */ }
+}
+
+$('header-change-btn').addEventListener('click', () => $('header-input').click());
+
+$('header-input').addEventListener('change', async e => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';                       // allow re-picking the same file later
+  if (!file) return;
+  if (!file.type.startsWith('image/')) { showToast('Pick an image or GIF'); return; }
+  try {
+    await ficDBPut(HEADER_KEY, file);
+    await applyHeaderImage();
+    showToast('Header updated');
+  } catch { showToast("Couldn't save that image"); }
+});
+
+$('header-reset-btn').addEventListener('click', async () => {
+  try { await ficDBDel(HEADER_KEY); } catch {}
+  if (_heroUrl) { try { URL.revokeObjectURL(_heroUrl); } catch {} _heroUrl = null; }
+  heroImg.removeAttribute('src');
+  heroImg.hidden = true;
+  showToast('Header reset to default');
+});
+
+applyHeaderImage();
+
+function renderThemePicker() {
+  const trow = $('theme-row');
+  if (!trow.children.length) {
+    THEMES.forEach(t => {
+      const item = mk('div','theme-item');
+      item.innerHTML = `
+        <div class="theme-swatch${t.id===st.theme?' active':''}" data-tid="${t.id}" style="background:${t.accent}">
+          <div class="theme-check">${IC.check}</div>
+        </div>
+        <span class="theme-name">${t.name}</span>`;
+      item.addEventListener('click', () => applyTheme(t.id));
+      trow.appendChild(item);
+    });
+  }
+}
+
+$('sleep-btn').addEventListener('click',()=>{renderSleepSheet();openSheet('sleep-sheet');});
+$('sleep-close').addEventListener('click',()=>closeSheet('sleep-sheet'));
+
+function renderSleepSheet() {
+  sleepOpts.innerHTML='';
+  SLEEP_OPTS.forEach(o=>{
+    const sel=st.sleepMin===o.m; const opt=mk('div','sleep-opt'+(sel?' sel':''));
+    opt.innerHTML=`${o.l}<span class="opt-check">${IC.check}</span>`;
+    opt.addEventListener('click',()=>{setSleepTimer(o.m);closeSheet('sleep-sheet');});
+    sleepOpts.appendChild(opt);
+  });
+}
+
+function setSleepTimer(min) {
+  clearSleepTimer(); st.sleepMin=min;
+  $('sleep-btn').classList.toggle('lit', min>0);
+  if (min<=0) { pSleepInd.classList.remove('show'); return; }
+  st.sleepEnd = Date.now()+min*60000;
+  pSleepInd.classList.add('show'); updateSleepInd();
+  st.sleepTimer = setInterval(()=>{
+    if (Date.now()>=st.sleepEnd) { audioMain.pause();st.playing=false;st.chAnnouncing=false;updateUI();flushPos();clearSleepTimer(); }
+    else updateSleepInd();
+  },15000);
+}
+
+function clearSleepTimer() {
+  if(st.sleepTimer)clearInterval(st.sleepTimer);
+  st.sleepTimer=null;st.sleepEnd=null;st.sleepMin=0;
+  pSleepInd.classList.remove('show');
+  $('sleep-btn').classList.remove('lit');
+}
+
+function updateSleepInd() {
+  if (!st.sleepEnd) return;
+  const rem=Math.max(0,Math.ceil((st.sleepEnd-Date.now())/60000));
+  pSleepInd.textContent=`Sleep ${rem}m`;
+}
+
+const ALL_SHEETS = ['voice-sheet','speed-sheet','story-sheet','sleep-sheet','load-sheet','settings-sheet','mood-sheet','card-actions-sheet','col-edit-sheet','col-pick-sheet'];
+function openSheet(id) { $(id).classList.add('open'); backdrop.classList.add('show'); }
+function closeSheet(id){ $(id).classList.remove('open'); backdrop.classList.remove('show'); }
+backdrop.addEventListener('click',()=>{
+  ALL_SHEETS.forEach(id=>$(id).classList.remove('open'));
+  voiceBtn.classList.remove('on');
+  backdrop.classList.remove('show');
+});
+
+function showLoading(msg){libMsg.textContent=msg;libScroll.style.display='none';libLoading.classList.add('show');}
+function hideLoading()   {libLoading.classList.remove('show');libScroll.style.display='';}
+function showErr(msg)    {errorBox.textContent=msg;errorBox.classList.add('show');}
+function hideErr()       {errorBox.classList.remove('show');}
+function showOk(msg)     {successBox.textContent=msg;successBox.classList.add('show');}
+function hideOk()        {successBox.classList.remove('show');}
+
+function showLoadError(msg) {
+  hideLoading();
+  openSheet('load-sheet');
+  showErr(msg);
+}
+
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+const hash  = s  => {let h=0;for(let i=0;i<s.length;i++)h=Math.imul(31,h)+s.charCodeAt(i)|0;return Math.abs(h).toString(16);};
+const esc   = s  => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+const mmSt = {
+  url: null, file: null, playing: false, ttsWasPlaying: false,
+  vol: 0.8, isDefault: false, hasDefault: false,
+};
+const moodAudio   = $('audio-mood');
+const moodBtn     = $('mood-btn');
+const mmPlayer    = $('mm-player');
+const mmDrop      = $('mm-drop');
+const mmPlayBtn   = $('mm-play-btn');
+const mmTrackName = $('mm-track-name');
+const mmInput     = $('mood-input');
+let mmGain = null, mmAudioCtx = null;
+
+function mmInitGain() {
+  if (mmGain) return;
+  try {
+    mmAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const src  = mmAudioCtx.createMediaElementSource(moodAudio);
+    mmGain     = mmAudioCtx.createGain();
+    src.connect(mmGain);
+    mmGain.connect(mmAudioCtx.destination);
+    mmGain.gain.value = mmSt.vol;
+  } catch { mmGain = null; }
+}
+
+function mmSetVol(v) {
+  mmSt.vol = Math.max(0, Math.min(1, v));
+  const pct = Math.round(mmSt.vol * 100) + '%';
+  const sl  = $('mm-slider');
+  sl.value  = mmSt.vol;
+  sl.style.setProperty('--mm-pct', pct);
+  $('mm-vol-pct').textContent = pct;
+  if (mmGain) mmGain.gain.value = mmSt.vol;
+  else moodAudio.volume = mmSt.vol;
+}
+
+function mmDB(mode, fn) {
+  const req = indexedDB.open('aloud_mm', 1);
+  req.onupgradeneeded = e => e.target.result.createObjectStore('audio');
+  req.onsuccess = e => { try { fn(e.target.result.transaction('audio', mode).objectStore('audio')); } catch {} };
+  req.onerror   = () => {};
+}
+
+function mmSaveDefault() {
+  if (!mmSt.file) return;
+  mmDB('readwrite', store => store.put(mmSt.file, 'default'));
+  mmSt.isDefault = true;
+  mmSt.hasDefault = true;
+  mmUpdateFooter();
+}
+
+function mmLoadDefault() {
+  mmDB('readonly', store => {
+    const get = store.get('default');
+    get.onsuccess = () => { if (get.result) { mmSt.hasDefault = true; mmApplyFile(get.result, true); } };
+    get.onerror   = () => {};
+  });
+}
+
+function mmApplyFile(file, isDefault) {
+  if (mmSt.playing) {
+    moodAudio.pause();
+    mmSt.playing = false;
+    mmPlayBtn.innerHTML = IC.play;
+    moodBtn.classList.remove('playing');
+  }
+  if (mmSt.url) URL.revokeObjectURL(mmSt.url);
+  mmSt.file      = file;
+  mmSt.url       = URL.createObjectURL(file);
+  mmSt.isDefault = isDefault;
+  mmTrackName.textContent = file.name.replace(/\.[^.]+$/, '');
+  moodAudio.src  = mmSt.url;
+  mmDrop.style.display = 'none';
+  mmPlayer.classList.add('visible', 'paused');
+  mmPlayBtn.innerHTML = IC.play;
+  moodBtn.classList.add('active');
+  mmUpdateFooter();
+}
+
+function mmUpdateFooter() {
+  $('mm-def-save').style.display    = !mmSt.isDefault              ? '' : 'none';
+  $('mm-def-is').style.display      =  mmSt.isDefault              ? '' : 'none';
+  $('mm-def-restore').style.display = (mmSt.hasDefault && !mmSt.isDefault) ? '' : 'none';
+}
+
+moodBtn.addEventListener('click', () => openSheet('mood-sheet'));
+$('mood-close').addEventListener('click',   () => closeSheet('mood-sheet'));
+$('mm-change-btn').addEventListener('click', () => mmInput.click());
+$('mm-def-save').addEventListener('click',   mmSaveDefault);
+$('mm-def-restore').addEventListener('click', () => {
+  mmDB('readonly', store => {
+    const get = store.get('default');
+    get.onsuccess = () => {
+      if (!get.result) return;
+      const wasPlaying = mmSt.playing;
+      mmApplyFile(get.result, true);
+      if (wasPlaying) mmPlayMood();
+    };
+    get.onerror = () => {};
+  });
+});
+$('mm-slider').addEventListener('input', e => mmSetVol(parseFloat(e.target.value)));
+
+mmInput.addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  e.target.value = '';
+  mmApplyFile(file, false);
+  mmPlayMood();
+});
+
+mmPlayBtn.addEventListener('click', () => {
+  if (mmSt.playing) mmPauseMood(); else mmPlayMood();
+});
+
+function mmPlayMood() {
+  if (!mmSt.url) return;
+  mmInitGain();
+  if (mmAudioCtx?.state === 'suspended') mmAudioCtx.resume();
+  mmSt.ttsWasPlaying = st.playing;
+  if (st.playing) { audioMain.pause(); st.playing = false; updateUI(); }
+  mmSt.playing = true;
+  if (!mmGain) moodAudio.volume = mmSt.vol;
+  moodAudio.play().catch(() => {});
+  mmPlayer.classList.remove('paused');
+  mmPlayBtn.innerHTML = IC.pause;
+  moodBtn.classList.add('playing');
+}
+
+function mmPauseMood() {
+  mmSt.playing = false;
+  moodAudio.pause();
+  mmPlayer.classList.add('paused');
+  mmPlayBtn.innerHTML = IC.play;
+  moodBtn.classList.remove('playing');
+  if (mmSt.ttsWasPlaying) { st.playing = true; updateUI(); playNow(); }
+  mmSt.ttsWasPlaying = false;
+}
+
+function mmStopForTTS() {
+  if (!mmSt.playing) return;
+  mmSt.playing = false;
+  mmSt.ttsWasPlaying = false;
+  moodAudio.pause();
+  mmPlayer.classList.add('paused');
+  mmPlayBtn.innerHTML = IC.play;
+  moodBtn.classList.remove('playing');
+}
+
+mmLoadDefault();
+
+$('lib-search-input').addEventListener('input', e => {
+  st.libSearch = e.target.value;
+  $('lib-search-clear').classList.toggle('show', !!e.target.value);
+  renderLib();
+});
+$('lib-search-clear').addEventListener('click', () => {
+  $('lib-search-input').value = '';
+  st.libSearch = '';
+  $('lib-search-clear').classList.remove('show');
+  $('lib-search-bar').classList.remove('show');
+  $('lib-search-toggle').classList.remove('active');
+  $('lib-search-toggle').setAttribute('aria-expanded','false');
+  renderLib();
+});
+$('lib-search-toggle').addEventListener('click', () => {
+  const bar = $('lib-search-bar');
+  const isOpen = bar.classList.toggle('show');
+  $('lib-search-toggle').classList.toggle('active', isOpen);
+  $('lib-search-toggle').setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  if (isOpen) {
+    $('lib-search-input').focus();
+  } else if ($('lib-search-input').value) {
+    $('lib-search-input').value = '';
+    st.libSearch = '';
+    $('lib-search-clear').classList.remove('show');
+    renderLib();
+  }
+});
+
+function showToast(msg) {
+  finishToast.textContent = msg;
+  finishToast.style.cursor = 'default';
+  finishToast.onclick = null;
+  finishToast.classList.add('show');
+  setTimeout(() => finishToast.classList.remove('show'), 3500);
+}
+
+async function exportLibrary() {
+  const lib = libGet();
+  if (!lib.length) { showToast('Nothing to export — library is empty.'); return; }
+  const out = {
+    version: 2,
+    exported: new Date().toISOString(),
+    library: lib,
+    collections: colGet(),
+    fics: {},
+  };
+  for (const f of lib) { const d = await libData(f.key); if (d) out.fics[f.key] = d; }
+  const blob = new Blob([JSON.stringify(out)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `aloud-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  closeSheet('settings-sheet');
+  showToast(`Exported ${lib.length} ${lib.length !== 1 ? 'stories' : 'story'}.`);
+}
+
+function importLibrary(file) {
+  const reader = new FileReader();
+  reader.onload = async e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!Array.isArray(data.library)) throw new Error();
+      // Merge collections by id (incoming wins on conflict so colors stay consistent)
+      if (Array.isArray(data.collections) && data.collections.length) {
+        const existing = colGet();
+        const byId = new Map(existing.map(c => [c.id, c]));
+        for (const c of data.collections) byId.set(c.id, c);
+        colSet([...byId.values()]);
+      }
+      const existingLib = libGet();
+      const existingKeys = new Set(existingLib.map(f => f.key));
+      const incoming = data.library.filter(f => !existingKeys.has(f.key));
+      libSet([...existingLib, ...incoming].slice(0, MAX_LIB));
+      if (data.fics) {
+        for (const [k, v] of Object.entries(data.fics)) await libSaveData(k, v);
+      }
+      closeSheet('settings-sheet');
+      renderLib();
+      showToast(`Imported ${incoming.length} ${incoming.length !== 1 ? 'stories' : 'story'}.`);
+    } catch {
+      showErr('Not a valid Aloud backup file.');
+    }
+  };
+  reader.readAsText(file);
+}
+
+$('export-btn').addEventListener('click', exportLibrary);
+$('import-btn').addEventListener('click', () => $('import-input').click());
+$('import-input').addEventListener('change', e => {
+  const f = e.target.files[0];
+  if (f) { importLibrary(f); e.target.value = ''; }
+});
+
+applyTheme(st.theme);
+speedBtn.textContent = st.speed + 'x';
+renderLib();
+fetch('/voices').then(r=>r.json()).then(v=>{if(Array.isArray(v))st.voices=v;}).catch(()=>{});
+</script>
+</body>
+</html>
